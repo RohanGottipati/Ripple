@@ -42,7 +42,9 @@ final class SafeYamlReader {
             Tag.BOOL, YamlNode.ScalarKind.BOOLEAN,
             Tag.INT, YamlNode.ScalarKind.INTEGER,
             Tag.FLOAT, YamlNode.ScalarKind.FLOAT,
-            Tag.NULL, YamlNode.ScalarKind.NULL);
+            Tag.NULL, YamlNode.ScalarKind.NULL,
+            // Engine recognizes shell-style placeholders, which workflow YAML preserves as text.
+            Tag.ENV_TAG, YamlNode.ScalarKind.STRING);
 
     private static final LoadSettings SETTINGS = LoadSettings.builder()
             .setSchema(new CoreSchema() {
@@ -148,7 +150,7 @@ final class SafeYamlReader {
         for (NodeTuple entry : mapping.getValue()) {
             Node key = entry.getKeyNode();
             budget.consume(key, depth + 1);
-            if (!(key instanceof ScalarNode scalar) || !Tag.STR.equals(key.getTag())) {
+            if (!(key instanceof ScalarNode scalar) || SCALAR_KINDS.get(key.getTag()) != YamlNode.ScalarKind.STRING) {
                 throw invalid("YAML_STRING_KEY_REQUIRED", "Workflow mapping keys must be strings", key);
             }
             String name = scalar.getValue();
