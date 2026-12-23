@@ -26,15 +26,6 @@ dependency-reduced-pom.xml
 node_modules/
 web/dist/
 
-# Python
-.venv/
-venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
 # Local data
 *.dump
 *.sql.gz

@@ -11,12 +11,12 @@
         <relativePath/>
     </parent>
 
-    <groupId>dev.relay</groupId>
-    <artifactId>relay-parent</artifactId>
+    <groupId>dev.ripple</groupId>
+    <artifactId>ripple-parent</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>Relay</name>
-    <description>Programmable money-workflow sandbox (synthetic data only)</description>
+    <name>Ripple</name>
+    <description>Impact analysis for shared GitHub Actions reusable workflows (synthetic fixtures by default)</description>
 
     <modules>
         <module>backend/domain</module>
@@ -32,8 +32,8 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>dev.relay</groupId>
-                <artifactId>relay-domain</artifactId>
+                <groupId>dev.ripple</groupId>
+                <artifactId>ripple-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
@@ -63,7 +63,7 @@
                             <rules>
                                 <requireJavaVersion>
                                     <version>[21,22)</version>
-                                    <message>Relay requires JDK 21 (set JAVA_HOME to a Java 21 install).</message>
+                                    <message>Ripple requires JDK 21 (set JAVA_HOME to a Java 21 install).</message>
                                 </requireJavaVersion>
                                 <requireMavenVersion>
                                     <version>[3.9,)</version>

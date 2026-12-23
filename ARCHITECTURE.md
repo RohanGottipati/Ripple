@@ -3,7 +3,7 @@
 **Status:** Proposed build specification (v0.1)  
 **Product:** Ripple — impact analysis for shared CI/CD infrastructure  
 **Author/owner:** Rohan Gottipati  
-**Companion:** [IMPLEMENTATION(1).md](<./IMPLEMENTATION(1).md>)  
+**Companion:** [IMPLEMENTATION.md](./IMPLEMENTATION.md)  
 **Target:** A credible, self-hosted open-source MVP for winter break, with optional integrations after the core is reliable. Check the availability of the name before public release.
 
 ## 1. Product thesis
@@ -457,7 +457,7 @@ ripple/
   .github/workflows/
 ```
 
-The two attached planning documents retain their Library filenames; when copying to a Git repository, use the canonical names above and update their companion links accordingly.
+Planning documents live at the repo root under their canonical names; companion links already point to them.
 
 ### Portfolio release checklist
 

@@ -5,23 +5,23 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>dev.relay</groupId>
-        <artifactId>relay-parent</artifactId>
+        <groupId>dev.ripple</groupId>
+        <artifactId>ripple-parent</artifactId>
         <version>0.0.1-SNAPSHOT</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
-    <artifactId>relay-platform</artifactId>
-    <name>Relay Platform</name>
-    <description>Spring Boot API and worker (profiles: api, worker, local, test).</description>
+    <artifactId>ripple-platform</artifactId>
+    <name>Ripple Platform</name>
+    <description>Spring Boot API, embedded bounded job worker and adapters (profiles: local, test).</description>
 
     <dependencies>
         <dependency>
-            <groupId>dev.relay</groupId>
-            <artifactId>relay-domain</artifactId>
+            <groupId>dev.ripple</groupId>
+            <artifactId>ripple-domain</artifactId>
         </dependency>
 
-        <!-- Day 1 dependencies only. JPA/Security/Flyway arrive Day 3, Kafka Day 7, etc. -->
+        <!-- Day 1 dependencies only. MongoDB/Testcontainers arrive Day 5, GraphQL Day 6, Security as needed. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

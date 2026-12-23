@@ -5,15 +5,15 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>dev.relay</groupId>
-        <artifactId>relay-parent</artifactId>
+        <groupId>dev.ripple</groupId>
+        <artifactId>ripple-parent</artifactId>
         <version>0.0.1-SNAPSHOT</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
 
-    <artifactId>relay-domain</artifactId>
-    <name>Relay Domain</name>
-    <description>Pure Java domain: money, rules, evaluator, simulator. No Spring/JPA/Kafka/SDKs.</description>
+    <artifactId>ripple-domain</artifactId>
+    <name>Ripple Domain</name>
+    <description>Pure Java domain: workflow contracts, parser port, dependency graph, compatibility analyzer. No Spring/MongoDB/GitHub SDKs.</description>
 
     <dependencies>
         <!-- Test-only: the domain has zero runtime dependencies. -->

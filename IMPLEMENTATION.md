@@ -1,6 +1,6 @@
 # Ripple — step-by-step implementation guide
 
-**Companion:** [ARCHITECTURE(1).md](<./ARCHITECTURE(1).md>) (source of truth for feature scope, semantics and security boundaries)  
+**Companion:** [ARCHITECTURE.md](./ARCHITECTURE.md) (source of truth for feature scope, semantics and security boundaries)  
 **Goal:** Build a credible local MVP of shared CI/CD workflow compatibility analysis, with substantive Java/Spring Boot code.  
 **Timeline:** 10 focused development days for P0, then optional phases. Treat dates as timeboxes and test gates as requirements. Target a usable demo before the anticipated early-January Intact Summer 2027 posting window.  
 **Owner:** Rohan Gottipati
