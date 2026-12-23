@@ -1,0 +1,12 @@
+name: customer-api
+on: push
+jobs:
+  build:
+    uses: ripple-demo/platform/.github/workflows/build.yml@v1
+    with:
+      java-version: '21'
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ needs.build.outputs.report-id }}"

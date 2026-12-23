@@ -242,6 +242,8 @@ See the [implemented parser scope](docs/workflow-parser.md) for the precise supp
 6. Traverse reverse edges from the baseline workflow to discover direct callers and transitive dependents. Deduplicate workflow paths and aggregate per repository; preserve shortest evidence path and counts, not exponentially many paths.
 7. Only add callers to the known graph based on discovered evidence. Inaccessible repositories and references are counted separately. No organization-wide completeness claims unless the import demonstrably covers that declared scope.
 
+The Day 3 implementation is available through `GraphImporter` and the fixture source. The importer preserves source hashes, ref observations and coverage diagnostics, and the pure Java `DependencyGraph` indexes resolved calls in both directions. See [dependency graph documentation](docs/dependency-graph.md) for the implemented source contract, bounds and the verified demo organization.
+
 Graph semantics: a nested caller with its own unchanged interface can be **transitively exposed**, not necessarily statically incompatible. If the intermediate consumer is proven incompatible, reference that upstream finding and mark the downstream as exposed to that failure; don't infer a missing input at the downstream call.
 
 ### Ref exposure scenarios
@@ -344,14 +346,15 @@ States: QUEUED → RUNNING → SUCCEEDED / PARTIAL / FAILED; transient source fa
 
 ```java
 interface RepositorySource {
-    Page<RepositoryRef> listRepos(WorkspaceScope scope, PageCursor cursor);
-    ResolvedRef resolve(RepositoryRef repo, String ref);
-    List<WorkflowPath> listWorkflows(RepositoryRef repo, String sha);
-    WorkflowBlob readWorkflow(RepositoryRef repo, String sha, WorkflowPath path);
+    SourceResult<RepositoryRef> repository(Set<RepositoryId> scope, RepositoryId id);
+    SourceResult<RepositoryRef> repository(Set<RepositoryId> scope, String name);
+    SourceResult<CommitSha> resolve(Set<RepositoryId> scope, RepositoryId id, String ref);
+    SourceResult<List<WorkflowPath>> listWorkflows(Set<RepositoryId> scope, RepositoryId id, CommitSha commit);
+    SourceResult<String> readWorkflow(Set<RepositoryId> scope, WorkflowLocator locator);
 }
 ```
 
-- `FixtureRepositorySource`: local manifest and files, deterministic fake commits, simulated 403/404/rate limits; default runtime.
+- `FixtureRepositorySource` (implemented Day 3): local manifest and files, deterministic fake commits, explicit inaccessible, missing and rate-limited results. Import enumerates an explicitly selected map of repository IDs and refs. Live GitHub repository discovery and pagination are scheduled for Day 7.
 - `GitHubRepositorySource`: server-side client using configured personal GitHub App installation, the minimum permissions for relevant endpoints, metadata/contents read and PR read only if needed. Select owned/demo repos explicitly. Use installation-scoped tokens with expiry; keep app private key outside repo, never return token to client.
 - Resolve refs and retrieve contents at exact SHAs (never silently fall back to current branch). Follow GitHub pagination, honor API limits/reset and Retry-After where provided, cap concurrency and durations. Treat not found/permission errors honestly; private or inaccessible resources are not automatically compatible.
 - Start with manual sync locally; an inbound public webhook URL is not needed for P0. P1 webhook receiver validates signature on raw body before parse, records unique delivery ID, verifies selected installation and eligible event, queues analysis by exact SHA pair and handles duplicate events safely.

@@ -1,0 +1,7 @@
+name: payments-service
+on: push
+jobs:
+  build:
+    uses: ripple-demo/platform/.github/workflows/build.yml@v1
+    with:
+      java-version: '21'

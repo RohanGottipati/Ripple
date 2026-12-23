@@ -1,0 +1,5 @@
+name: integration-wrapper
+on: workflow_call
+jobs:
+  build:
+    uses: ripple-demo/platform/.github/workflows/build.yml@v1

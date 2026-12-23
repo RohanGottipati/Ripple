@@ -1,0 +1,186 @@
+{
+  "repositories": [
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "101"
+        },
+        "name": "ripple-demo/platform",
+        "defaultRef": "main"
+      },
+      "directory": "platform",
+      "commits": [
+        "8976efe672c313ffe967b9cb905773e528608350",
+        "e5baef74ab38f652687b51e8ea6d8b3d85853ca4"
+      ],
+      "branches": {
+        "main": "e5baef74ab38f652687b51e8ea6d8b3d85853ca4",
+        "candidate": "e5baef74ab38f652687b51e8ea6d8b3d85853ca4",
+        "v1": "e5baef74ab38f652687b51e8ea6d8b3d85853ca4"
+      },
+      "tags": {
+        "v1": "8976efe672c313ffe967b9cb905773e528608350"
+      },
+      "scanRefs": [
+        "v1",
+        "candidate"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "102"
+        },
+        "name": "ripple-demo/catalog-api",
+        "defaultRef": "main"
+      },
+      "directory": "catalog-api",
+      "commits": [
+        "754191a3ec1e1d2ff06fafd1e6537621d25e09fb"
+      ],
+      "branches": {
+        "main": "754191a3ec1e1d2ff06fafd1e6537621d25e09fb"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "103"
+        },
+        "name": "ripple-demo/payments-service",
+        "defaultRef": "main"
+      },
+      "directory": "payments-service",
+      "commits": [
+        "2d110c11ec58676cc0ddbc78a20380a931320ce7"
+      ],
+      "branches": {
+        "main": "2d110c11ec58676cc0ddbc78a20380a931320ce7"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "104"
+        },
+        "name": "ripple-demo/reporting-service",
+        "defaultRef": "main"
+      },
+      "directory": "reporting-service",
+      "commits": [
+        "39e5a5c42491336dfe02cdf8f18f5c37aa31b959"
+      ],
+      "branches": {
+        "main": "39e5a5c42491336dfe02cdf8f18f5c37aa31b959"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "105"
+        },
+        "name": "ripple-demo/customer-api",
+        "defaultRef": "main"
+      },
+      "directory": "customer-api",
+      "commits": [
+        "301ec95c7f8c323a3cb4b29393e954951be6007a"
+      ],
+      "branches": {
+        "main": "301ec95c7f8c323a3cb4b29393e954951be6007a"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "106"
+        },
+        "name": "ripple-demo/directory-service",
+        "defaultRef": "main"
+      },
+      "directory": "directory-service",
+      "commits": [
+        "17c7aaad608c6401c4528b2bc1fd43bae8f84db8"
+      ],
+      "branches": {
+        "main": "17c7aaad608c6401c4528b2bc1fd43bae8f84db8"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "107"
+        },
+        "name": "ripple-demo/integration-wrapper",
+        "defaultRef": "main"
+      },
+      "directory": "integration-wrapper",
+      "commits": [
+        "e0a5f250e36bd23ded1f9f627b1a6793c9e852f7"
+      ],
+      "branches": {
+        "main": "e0a5f250e36bd23ded1f9f627b1a6793c9e852f7"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "108"
+        },
+        "name": "ripple-demo/notifications-service",
+        "defaultRef": "main"
+      },
+      "directory": "notifications-service",
+      "commits": [
+        "b9db344a80639807563f271bcf665811a1d264ba"
+      ],
+      "branches": {
+        "main": "b9db344a80639807563f271bcf665811a1d264ba"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    }
+  ]
+}

@@ -189,6 +189,8 @@ Two callers same shared version, same repo two version-qualified nodes, intermed
 **Gate:** A CLI/unit test prints the expected direct and transitive callers of central workflow A and surfaces unresolved references.  
 **Commit:** `feat: version-aware dependency graph and fixture organization`
 
+**Day 3 complete.** The fixture source, scoped graph importer, immutable revision-qualified nodes and call edges, reverse traversal, cycle evidence and import limits are implemented. The eight-repository demo contains nine nodes, six direct calls to the baseline and one transitive call. The isolated graph cases exercise missing and inaccessible resources, rate limiting, cyclic dependencies, diamond paths, ref movement and parser uncertainty. See [graph documentation](docs/dependency-graph.md) and [golden graph results](fixtures/expected/day3-graph.json).
+
 ## 4. Day 4 — Compatibility analyzer (the main differentiator)
 
 Read architecture §6. Make the domain a library that can be tested without Mongo or a network.

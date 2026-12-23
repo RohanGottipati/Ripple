@@ -10,7 +10,7 @@ Day 2 implementation, verified December 23, 2026. This component reads the sourc
 4. `WorkflowCallExtractor` reads job-level calls, using `WorkflowReferenceParser` for destinations, `YamlInputValues` for supplied inputs, and `OutputReferenceScanner` for output usage.
 5. The result is a domain `ParsedWorkflow` containing the original locator, an optional `WorkflowContract`, a list of `CallSite` records and diagnostics. The domain module has no runtime library dependencies.
 
-The parser is callable from Java and tested through the `WorkflowParser` interface. The Spring Boot application currently exposes its health endpoint; import and analysis endpoints arrive in later milestones.
+The parser is callable from Java and tested through the `WorkflowParser` interface. Day 3 uses it during [scoped graph import](dependency-graph.md). The Spring Boot application currently exposes its health endpoint; import and analysis endpoints arrive in later milestones.
 
 ## Supported syntax
 
@@ -21,8 +21,8 @@ The parser is callable from Java and tested through the `WorkflowParser` interfa
 | `on.workflow_call.secrets` | Extracts declared names and requirements. |
 | `on.workflow_call.outputs` | Extracts declared names and requires a nonempty string value. Unrecognized value expressions receive a warning. |
 | `jobs.<job_id>.uses` | Produces one call per recognized job, with its source location. Step-level action references are outside the reusable-workflow analysis scope. |
-| `./.github/workflows/file.yml` and `$/.github/workflows/file.yml` | Sets the target locator to the caller's repository and commit. Source discovery will verify file existence. |
-| `owner/repo/.github/workflows/file.yml@ref` | Keeps the literal ref and recognizes a full 40-character SHA or a symbolic branch/tag name. Repository and symbolic ref resolution happen during graph import. |
+| `./.github/workflows/file.yml` and `$/.github/workflows/file.yml` | Sets the target locator to the caller's repository and commit. The graph importer verifies file availability. |
+| `owner/repo/.github/workflows/file.yml@ref` | Keeps the literal ref and recognizes a full 40-character SHA or a symbolic branch/tag name. The graph importer resolves repository identities and symbolic refs. |
 | Call-site `with` | Records explicitly supplied input names and typed values; includes missing-versus-null distinctions. |
 | Call-site `secrets` | Represents no secrets, named secrets, inherited secrets or unknown usage. Only explicitly supplied names are retained. |
 | Direct `${{ needs.build.outputs.report-id }}` expression | Records the output name when the reading job declares the matching direct dependency. Multiple interpolations and simple implicit `if` conditions are supported. |
@@ -105,6 +105,6 @@ The three sources produced zero parser diagnostics in the demonstration.
 
 ## Next milestone
 
-Day 3 will load a fixture repository organization, resolve references to exact commits, build a version-qualified dependency graph, and traverse reverse edges to find direct and transitive callers.
+Day 3 now loads a fixture repository organization, resolves references to exact commits, builds a version-qualified dependency graph and traverses reverse edges to find direct and transitive callers. Day 4 will evaluate baseline and candidate contracts against those call sites. See the [dependency graph documentation](dependency-graph.md).
 
 Return to the [living architecture page](architecture.html) for the current end-to-end system view.

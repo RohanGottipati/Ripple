@@ -60,6 +60,10 @@
                 <includes>
                     <include>parser/**</include>
                     <include>expected/parser/**</include>
+                    <include>org-manifest.json</include>
+                    <include>repositories/**</include>
+                    <include>graph-cases/**</include>
+                    <include>expected/day3-graph.json</include>
                 </includes>
             </testResource>
         </testResources>

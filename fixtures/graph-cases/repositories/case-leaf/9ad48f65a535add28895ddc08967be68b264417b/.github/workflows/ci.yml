@@ -1,0 +1,27 @@
+on: push
+jobs:
+  left:
+    uses: ripple-demo/case-wrapping/.github/workflows/left.yml@main
+  right:
+    uses: ripple-demo/case-wrapping/.github/workflows/right.yml@main
+  pinned:
+    uses: ripple-demo/case-shared/.github/workflows/build.yml@068b8ca472fcfbc301c14383fc2eed4654a1b10c
+  unknown:
+    uses: ripple-demo/case-shared/.github/workflows/build.yml@v1
+    with:
+      java-version: ${{ matrix.java }}
+    secrets: inherit
+  excluded:
+    uses: ripple-demo/case-excluded/.github/workflows/build.yml@main
+  missing:
+    uses: ripple-demo/case-missing/.github/workflows/build.yml@main
+  denied:
+    uses: ripple-demo/case-denied/.github/workflows/build.yml@main
+  missing-ref:
+    uses: ripple-demo/case-shared/.github/workflows/build.yml@absent
+  missing-path:
+    uses: ./.github/workflows/absent.yml
+  dynamic:
+    uses: ${{ inputs.workflow }}
+  throttled:
+    uses: ripple-demo/case-throttled/.github/workflows/build.yml@main

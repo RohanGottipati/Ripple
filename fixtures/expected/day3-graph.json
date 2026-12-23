@@ -1,0 +1,107 @@
+{
+  "nodes": 9,
+  "edges": 7,
+  "unresolved": 0,
+  "baseline": {
+    "repo": "101",
+    "commit": "8976efe672c313ffe967b9cb905773e528608350",
+    "path": ".github/workflows/build.yml"
+  },
+  "candidate": {
+    "repo": "101",
+    "commit": "e5baef74ab38f652687b51e8ea6d8b3d85853ca4",
+    "path": ".github/workflows/build.yml"
+  },
+  "directCalls": [
+    {
+      "repo": "102",
+      "job": "build",
+      "refKind": "REF_LITERAL"
+    },
+    {
+      "repo": "103",
+      "job": "build",
+      "refKind": "REF_LITERAL"
+    },
+    {
+      "repo": "104",
+      "job": "build",
+      "refKind": "REF_LITERAL"
+    },
+    {
+      "repo": "105",
+      "job": "build",
+      "refKind": "REF_LITERAL"
+    },
+    {
+      "repo": "106",
+      "job": "build",
+      "refKind": "SHA"
+    },
+    {
+      "repo": "107",
+      "job": "build",
+      "refKind": "REF_LITERAL"
+    }
+  ],
+  "consumers": [
+    {
+      "repo": "102",
+      "depth": 1,
+      "path": [
+        "102",
+        "101"
+      ]
+    },
+    {
+      "repo": "103",
+      "depth": 1,
+      "path": [
+        "103",
+        "101"
+      ]
+    },
+    {
+      "repo": "104",
+      "depth": 1,
+      "path": [
+        "104",
+        "101"
+      ]
+    },
+    {
+      "repo": "105",
+      "depth": 1,
+      "path": [
+        "105",
+        "101"
+      ]
+    },
+    {
+      "repo": "106",
+      "depth": 1,
+      "path": [
+        "106",
+        "101"
+      ]
+    },
+    {
+      "repo": "107",
+      "depth": 1,
+      "path": [
+        "107",
+        "101"
+      ]
+    },
+    {
+      "repo": "108",
+      "depth": 2,
+      "path": [
+        "108",
+        "107",
+        "101"
+      ]
+    }
+  ],
+  "candidateConsumers": []
+}

@@ -1,0 +1,6 @@
+on: workflow_call
+jobs:
+  build:
+    uses: ripple-demo/case-shared/.github/workflows/build.yml@v1
+  cycle:
+    uses: $/.github/workflows/left.yml

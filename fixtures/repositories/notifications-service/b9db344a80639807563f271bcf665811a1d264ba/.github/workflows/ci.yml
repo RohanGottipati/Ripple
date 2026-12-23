@@ -1,0 +1,5 @@
+name: notifications-service
+on: push
+jobs:
+  build:
+    uses: ripple-demo/integration-wrapper/.github/workflows/ci.yml@main

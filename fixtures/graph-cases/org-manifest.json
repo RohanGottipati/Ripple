@@ -1,0 +1,138 @@
+{
+  "repositories": [
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "201"
+        },
+        "name": "ripple-demo/case-shared",
+        "defaultRef": "main"
+      },
+      "directory": "case-shared",
+      "commits": [
+        "7dd0905c0aa879abe1ed7e00dbd5925398c48390",
+        "068b8ca472fcfbc301c14383fc2eed4654a1b10c"
+      ],
+      "branches": {
+        "main": "068b8ca472fcfbc301c14383fc2eed4654a1b10c",
+        "v1": "068b8ca472fcfbc301c14383fc2eed4654a1b10c"
+      },
+      "tags": {
+        "v1": "7dd0905c0aa879abe1ed7e00dbd5925398c48390"
+      },
+      "scanRefs": [
+        "v1"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "202"
+        },
+        "name": "ripple-demo/case-wrapping",
+        "defaultRef": "main"
+      },
+      "directory": "case-wrapping",
+      "commits": [
+        "d9f7d2782b6423ab2a46122775a6c9efae9e80a1"
+      ],
+      "branches": {
+        "main": "d9f7d2782b6423ab2a46122775a6c9efae9e80a1"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "203"
+        },
+        "name": "ripple-demo/case-leaf",
+        "defaultRef": "main"
+      },
+      "directory": "case-leaf",
+      "commits": [
+        "9ad48f65a535add28895ddc08967be68b264417b"
+      ],
+      "branches": {
+        "main": "9ad48f65a535add28895ddc08967be68b264417b"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "204"
+        },
+        "name": "ripple-demo/case-excluded",
+        "defaultRef": "main"
+      },
+      "directory": "case-excluded",
+      "commits": [
+        "7f810ec55f6e3be63ca415c0143172b0479d1da0"
+      ],
+      "branches": {
+        "main": "7f810ec55f6e3be63ca415c0143172b0479d1da0"
+      },
+      "tags": {},
+      "scanRefs": [],
+      "availability": "FOUND"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "205"
+        },
+        "name": "ripple-demo/case-denied",
+        "defaultRef": "main"
+      },
+      "directory": "case-denied",
+      "commits": [
+        "2d49bcb317f065cd8e562526f2ed44ab538f2bce"
+      ],
+      "branches": {
+        "main": "2d49bcb317f065cd8e562526f2ed44ab538f2bce"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ],
+      "availability": "INACCESSIBLE"
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "206"
+        },
+        "name": "ripple-demo/case-throttled",
+        "defaultRef": "main"
+      },
+      "directory": "case-throttled",
+      "availability": "RATE_LIMITED",
+      "commits": [
+        "02f5ffe43c2840ab50154a86a00581977c63145a"
+      ],
+      "branches": {
+        "main": "02f5ffe43c2840ab50154a86a00581977c63145a"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ]
+    }
+  ]
+}

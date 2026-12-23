@@ -1,0 +1,5 @@
+name: directory-service
+on: push
+jobs:
+  build:
+    uses: ripple-demo/platform/.github/workflows/build.yml@8976efe672c313ffe967b9cb905773e528608350

@@ -1,0 +1,6 @@
+on: push
+jobs:
+  left:
+    uses: ripple-demo/case-wrapping/.github/workflows/left.yml@main
+  right:
+    uses: ripple-demo/case-wrapping/.github/workflows/right.yml@main

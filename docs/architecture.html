@@ -162,7 +162,7 @@
       <h1>Living architecture</h1>
       <p>Ripple helps maintainers understand how changes to shared GitHub Actions workflows could affect their consumers. This document tracks the implementation as the system develops.</p>
       <div class="meta">
-        <span class="pill"><span class="dot" aria-hidden="true"></span> Day 2 complete</span>
+        <span class="pill"><span class="dot" aria-hidden="true"></span> Day 3 complete</span>
         <span>Updated <time datetime="2026-12-23">December 23, 2026</time></span>
         <span>Version 0.0.1-SNAPSHOT</span>
       </div>
@@ -171,26 +171,39 @@
     <div class="summary-grid">
       <article class="summary">
         <h2>Current capability</h2>
-        <p>Given workflow YAML and a repository revision, Ripple returns the declared contract, reusable workflow calls and diagnostic evidence as immutable Java objects.</p>
+        <p>Ripple imports a scoped fixture organization, parses workflow contracts and calls, resolves exact revisions and finds direct and transitive consumers.</p>
       </article>
       <article class="summary">
         <h2>Verification</h2>
-        <p class="metric">95 tests passed</p>
-        <p class="detail">Six golden file fixtures and the Java test suite passed locally. Next milestone is the dependency graph.</p>
+        <p class="metric">109 tests passed</p>
+        <p class="detail">The eight-repository golden graph and parser suite passed locally. Next milestone is contract compatibility and impact analysis.</p>
       </article>
     </div>
 
     <section class="section" id="architecture" aria-labelledby="architecture-title">
       <div class="section-header">
         <h2 id="architecture-title">Current system architecture</h2>
-        <p>The solid modules are implemented. The dashed component shows where the parsed information will be used next.</p>
+        <p>The solid modules are implemented. The dashed component shows the next analysis milestone.</p>
       </div>
       <figure>
         <div class="diagram">
+          <div class="module">
+            <div class="module-label"><code>backend/platform</code><span>Scoped discovery</span></div>
+            <div class="node center-node">
+              <code>FixtureRepositorySource</code>
+              <p>Eight synthetic repositories, exact commit contents and branch/tag mappings</p>
+            </div>
+            <div class="flow" aria-hidden="true"></div>
+            <div class="node center-node">
+              <code>GraphImporter</code>
+              <p>Resolve selected refs, cache source reads and enumerate workflow files within limits</p>
+            </div>
+          </div>
+          <div class="flow" aria-hidden="true"></div>
           <div class="source-grid">
             <div class="node">
               <strong>Workflow YAML</strong>
-              <p>Synthetic fixture or supplied source text</p>
+              <p>Exact revision source from the selected fixture scope</p>
             </div>
             <div class="node">
               <code>WorkflowLocator</code>
@@ -260,12 +273,33 @@
             </div>
           </div>
           <div class="flow" aria-hidden="true"></div>
+          <div class="module">
+            <div class="module-label"><code>backend/platform</code><span>Snapshot import</span></div>
+            <div class="node center-node">
+              <code>GraphImporter</code>
+              <p>Expand job calls within scope, resolve references, preserve missing and inaccessible evidence, and record source hashes and ref observations.</p>
+            </div>
+          </div>
+          <div class="flow" aria-hidden="true"></div>
+          <div class="module domain">
+            <div class="module-label"><code>backend/domain</code><span>Version-qualified graph</span></div>
+            <div class="node center-node">
+              <code>DependencyGraph</code>
+              <p>Immutable revision nodes, one edge per call, forward and reverse indexes, cycle detection and bounded BFS with shortest paths.</p>
+            </div>
+          </div>
+          <div class="flow" aria-hidden="true"></div>
+          <div class="node center-node">
+            <code>GraphSnapshot</code>
+            <p>Selected scope, exact revisions, repository identities, ref observations and coverage diagnostics.</p>
+          </div>
+          <div class="flow" aria-hidden="true"></div>
           <div class="future-node">
-            <strong>Day 3 · Dependency graph</strong>
-            <p>Planned resolution of remote refs to exact commits, version-qualified edges and reverse traversal.</p>
+            <strong>Day 4 · Contract compatibility and impact</strong>
+            <p>Compare baseline and candidate contracts against the known consumers and their call evidence.</p>
           </div>
         </div>
-        <figcaption>Current input is supplied directly to the Java parser, including through JUnit fixture tests. Source discovery and the graph importer are upcoming development work.</figcaption>
+        <figcaption>The fixture source and importer feed the parser, then expand reachable calls into an immutable snapshot. The graph can be queried in Java today.</figcaption>
       </figure>
       <div class="health-path">
         <strong>Application health path</strong>
@@ -302,7 +336,14 @@
           <p>Ripple creates a <code>CallSite</code> for job <code>build</code>, a symbolic <code>v1</code> reference and a string input of <code>21</code>.</p>
         </article>
       </div>
-      <p class="notice" style="margin-top: 16px">The <a href="../fixtures/parser/baseline.yml">baseline</a>, <a href="../fixtures/parser/candidate.yml">candidate</a> and <a href="../fixtures/parser/consumer.yml">consumer</a> fixtures already parse into comparable records. Day 3 establishes the graph links, and Day 4 evaluates the effects of contract changes.</p>
+      <p class="notice" style="margin-top: 16px">The <a href="../fixtures/org-manifest.json">demo organization</a> imports eight repositories, nine workflow revisions and seven resolved call edges. Six direct calls reach the shared baseline, while Notifications Service reaches it through Integration Wrapper. The candidate currently has no consumers. Day 4 evaluates the effects of contract changes.</p>
+      <article class="example" style="margin-top: 16px">
+        <h3>Example shortest dependency path</h3>
+        <pre><code>notifications-service/ci.yml
+  → integration-wrapper/ci.yml@main
+    → platform/build.yml@v1 (commit A)</code></pre>
+        <p>Each edge retains the source job and its declared ref. The graph resolves each destination to its exact commit. <a href="dependency-graph.md">Graph documentation and verification</a></p>
+      </article>
     </section>
 
     <section class="section" id="stack" aria-labelledby="stack-title">
@@ -318,7 +359,7 @@
             <tr><td>Spring Boot 3.5.16</td><td>Bootable platform application, dependency injection and health endpoint.</td><td><span class="status complete">In use</span></td></tr>
             <tr><td>Maven Wrapper</td><td>Dependencies, module compilation, testing and packaging.</td><td><span class="status complete">In use</span></td></tr>
             <tr><td>SnakeYAML Engine 3.2</td><td>YAML 1.2 syntax parsing with source coordinates.</td><td><span class="status complete">In use</span></td></tr>
-            <tr><td>JUnit 5 / AssertJ</td><td>Unit tests and golden-file assertions of parsed results.</td><td><span class="status complete">In use</span></td></tr>
+            <tr><td>JUnit 5 / AssertJ</td><td>Unit tests and golden-file assertions of parsed results, graph nodes, calls and traversal.</td><td><span class="status complete">In use</span></td></tr>
             <tr><td>GitHub Actions</td><td>Automatically builds and tests the Java modules on pushes and pull requests.</td><td><span class="status complete">In use</span></td></tr>
             <tr><td>MongoDB</td><td>Durable snapshots, reports and background jobs.</td><td><span class="status planned">Day 5</span></td></tr>
             <tr><td>REST / GraphQL</td><td>Analysis commands, graph queries and report retrieval.</td><td><span class="status planned">Day 6</span></td></tr>
@@ -333,15 +374,17 @@
     <section class="section" id="roadmap" aria-labelledby="roadmap-title">
       <div class="section-header">
         <h2 id="roadmap-title">Development roadmap</h2>
-        <p>The Day 2 parser is ready to serve as the starting point for the graph engine.</p>
+        <p>The fixture graph now provides version-specific consumer evidence for the compatibility engine.</p>
       </div>
-      <div class="steps" aria-label="Day 2 implementation steps">
+      <div class="steps" aria-label="Implemented milestones">
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Domain models</h3><p>Immutable workflow identities, contracts and call sites.</p></div>
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Safe YAML reader</h3><p>Typed syntax tree, source spans and bounded parsing.</p></div>
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Contract extraction</h3><p>Declared inputs, secrets and outputs.</p></div>
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Consumer extraction</h3><p>Calls, refs, supplied inputs and output evidence.</p></div>
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Validation</h3><p>Uncertainty, invalid job configurations and expanded text limits.</p></div>
-        <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Fixtures and tests</h3><p>Six golden file cases covering complete parse results.</p></div>
+        <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Fixture source</h3><p>Scoped discovery and exact commit retrieval.</p></div>
+        <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Dependency graph</h3><p>Version-qualified call edges and shortest evidence paths.</p></div>
+        <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Graph verification</h3><p>Golden graph and isolated failure, ref movement and cycle cases.</p></div>
       </div>
       <div class="table-scroll">
         <table>
@@ -349,8 +392,8 @@
           <tbody>
             <tr><td>1</td><td>Java backend bootstrap, health endpoint and CI. Frontend setup is scheduled for Day 8.</td><td><span class="status complete">Backend complete</span></td></tr>
             <tr><td>2</td><td>Workflow parser, contracts, consumer calls and diagnostics.</td><td><span class="status complete">Complete</span></td></tr>
-            <tr><td>3</td><td>Fixture organization, reference resolution and dependency graph.</td><td><span class="status next">Next</span></td></tr>
-            <tr><td>4</td><td>Contract comparison and impact analysis.</td><td><span class="status planned">Planned</span></td></tr>
+            <tr><td>3</td><td>Fixture organization, reference resolution and dependency graph.</td><td><span class="status complete">Complete</span></td></tr>
+            <tr><td>4</td><td>Contract comparison and impact analysis.</td><td><span class="status next">Next</span></td></tr>
             <tr><td>5–7</td><td>MongoDB, durable jobs, REST, GraphQL and GitHub discovery.</td><td><span class="status planned">Planned</span></td></tr>
             <tr><td>8–10</td><td>Dashboard, Docker, end-to-end tests, benchmarks and release.</td><td><span class="status planned">Planned</span></td></tr>
           </tbody>
@@ -361,21 +404,22 @@
     <section class="section" id="verification" aria-labelledby="verification-title">
       <div class="section-header">
         <h2 id="verification-title">Verification and current limits</h2>
-        <p>The parser is a static reader of workflow declarations and references.</p>
+        <p>The parser and graph importer statically observe workflow declarations, references and connected revisions.</p>
       </div>
       <ul class="limits">
         <li>Expressions, inherited secrets, conditional calls and matrix expansion carry uncertainty or execution limitations.</li>
-        <li>Remote repository identities, ref resolution and file availability will be established during graph import.</li>
+        <li>The fixture source supplies repository identities, exact ref resolution and file availability. GitHub discovery is scheduled for Day 7.</li>
         <li>Invalid or oversized YAML is rejected with safe diagnostics. Workflow commands remain unevaluated text.</li>
-        <li>The parser preserves contract declarations and known call evidence even when selected call configurations are invalid. The diagnostics and per-call limitations must travel with that evidence.</li>
+        <li>Parser diagnostics and call limitations remain attached to graph evidence. Unresolved destinations stay visible, and cycles and import limits are surfaced.</li>
+        <li>Snapshot storage and HTTP graph endpoints are scheduled for Days 5 and 6.</li>
       </ul>
       <pre class="run"><code>./mvnw -B clean verify</code></pre>
-      <p style="margin-top: 12px; color: var(--muted); font-size: .91rem">Run the command from the repository root. The Maven build passed all 95 tests at this milestone, including the six cases in <a href="../fixtures/expected/parser/golden.json">golden.json</a>. See the <a href="workflow-parser.md">parser documentation</a> for precise coverage, limits and fixture details.</p>
+      <p style="margin-top: 12px; color: var(--muted); font-size: .91rem">Run the command from the repository root. The Maven build passed all 109 tests at this milestone, including the parser <a href="../fixtures/expected/parser/golden.json">golden fixtures</a> and the <a href="../fixtures/expected/day3-graph.json">golden graph</a>. See the <a href="workflow-parser.md">parser documentation</a> and <a href="dependency-graph.md">graph documentation</a> for precise coverage and bounds.</p>
     </section>
 
     <footer class="footer">
       <p><strong>Living document.</strong> Update this same page after each development milestone with the actual architecture, status, data flow, verification and next step.</p>
-      <p><a href="../README.md">README</a> · <a href="../ARCHITECTURE.md">Product specification</a> · <a href="../IMPLEMENTATION.md">Implementation guide</a> · <a href="workflow-parser.md">Parser reference</a></p>
+      <p><a href="../README.md">README</a> · <a href="../ARCHITECTURE.md">Product specification</a> · <a href="../IMPLEMENTATION.md">Implementation guide</a> · <a href="workflow-parser.md">Parser reference</a> · <a href="dependency-graph.md">Graph reference</a></p>
     </footer>
   </main>
 </body>

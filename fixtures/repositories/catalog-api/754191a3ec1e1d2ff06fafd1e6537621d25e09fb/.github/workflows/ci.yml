@@ -1,0 +1,5 @@
+name: catalog-api
+on: push
+jobs:
+  build:
+    uses: ripple-demo/platform/.github/workflows/build.yml@v1
