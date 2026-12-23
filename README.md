@@ -15,7 +15,8 @@ Ripple analyzes the downstream impact of changing a reusable GitHub Actions work
 
 ```bash
 ./mvnw -B clean verify
-./mvnw -pl backend/platform -am spring-boot:run -Dspring-boot.run.profiles=local
+./mvnw -pl backend/platform -am install -DskipTests
+./mvnw -pl backend/platform spring-boot:run -Dspring-boot.run.profiles=local
 curl -fsS http://localhost:8080/actuator/health
 ```
 
