@@ -135,6 +135,13 @@ class SafeYamlReaderTest {
     }
 
     @Test
+    void boundsExpandedScalarTextEvenWhenNodeCountIsSmall() {
+        String source = "large: &large " + "a".repeat(100_000) + "\nrepeated: ["
+                + "*large, ".repeat(43) + "*large]\n";
+        assertFailure(reader.read(source), "YAML_EXPANDED_TEXT_LIMIT");
+    }
+
+    @Test
     void boundsLargeNumbersOfSyntaxEventsBeforeComposition() {
         String source = "values: [" + "0, ".repeat(SafeYamlReader.MAX_EVENTS) + "0]";
         assertFailure(reader.read(source), "YAML_EVENT_LIMIT");

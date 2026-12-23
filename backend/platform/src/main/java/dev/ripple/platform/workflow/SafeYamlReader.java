@@ -36,6 +36,7 @@ final class SafeYamlReader {
     static final int MAX_ALIASES = 50;
     static final int MAX_EVENTS = 100_000;
     static final int MAX_NODES = 50_000;
+    static final int MAX_EXPANDED_SCALAR_CHARACTERS = 4 * MAX_SOURCE_BYTES;
 
     private static final Map<Tag, YamlNode.ScalarKind> SCALAR_KINDS = Map.of(
             Tag.STR, YamlNode.ScalarKind.STRING,
@@ -212,6 +213,7 @@ final class SafeYamlReader {
 
     private static final class NodeBudget {
         private int remaining = MAX_NODES;
+        private int remainingScalarCharacters = MAX_EXPANDED_SCALAR_CHARACTERS;
 
         void consume(Node node, int depth) {
             if (node.isRecursive()) {
@@ -222,6 +224,13 @@ final class SafeYamlReader {
             }
             if (--remaining < 0) {
                 throw invalid("YAML_NODE_LIMIT", "Workflow exceeds the expanded YAML node limit", node);
+            }
+            // Aliases can repeat long scalar strings even when the number of expanded nodes is small.
+            if (node instanceof ScalarNode scalar) {
+                remainingScalarCharacters -= scalar.getValue().length();
+                if (remainingScalarCharacters < 0) {
+                    throw invalid("YAML_EXPANDED_TEXT_LIMIT", "Workflow exceeds the expanded YAML text limit", node);
+                }
             }
         }
     }

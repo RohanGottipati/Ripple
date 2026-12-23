@@ -1,0 +1,17 @@
+on: push
+jobs:
+  matrix-build:
+    if: ${{ vars.RUN_BUILD == 'yes' }}
+    strategy:
+      matrix:
+        java: ['17', '21']
+    uses: ripple-demo/platform/.github/workflows/build.yml@release/v1
+    with:
+      java-version: ${{ matrix.java }}
+      fallback: null
+    secrets: inherit
+  publish:
+    needs: matrix-build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ needs.matrix-build.outputs['report-id'] }}"

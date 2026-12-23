@@ -4,7 +4,9 @@
 **Product:** Ripple — impact analysis for shared CI/CD infrastructure  
 **Author/owner:** Rohan Gottipati  
 **Companion:** [IMPLEMENTATION.md](./IMPLEMENTATION.md)  
-**Target:** A credible, self-hosted open-source MVP for winter break, with optional integrations after the core is reliable. Check the availability of the name before public release.
+**Target:** A self-hosted open-source MVP with optional integrations after the core is reliable. Check the availability of the name before public release.
+
+Current implementation progress is tracked in the [living architecture diagram](docs/architecture.html) and [workflow parser documentation](docs/workflow-parser.md).
 
 ## 1. Product thesis
 
@@ -14,20 +16,19 @@ Ripple helps platform teams understand whether an update to a reusable GitHub Ac
 
 Imagine a platform team maintains a build workflow used by 200 application repositories. An update adds a required input, changes a parameter type, or removes an output. Some consumers could remain compatible; some might break when they adopt the new release; others might be affected immediately if their reference follows a moving branch or tag. Ripple makes those distinctions explicit.
 
-Ripple is not a competitor to GitHub Actions. It is a compatibility analysis layer on top of existing pipelines. It is an original product, not a recreation of an employer's internal tools.
+Ripple is a compatibility analysis layer on top of existing GitHub Actions pipelines.
 
 ### Why build it
 
 - Learn Java, Spring Boot, object-oriented design, Maven, Spring Data MongoDB, REST and GraphQL through meaningful application functionality.
 - Demonstrate dependency traversal, semantic contract comparison, event-driven ingestion, durable jobs, security and automated testing.
 - Create a tool useful to maintainers of shared workflows, rather than a generic engineering metrics dashboard or AI wrapper.
-- Align with public descriptions of Intact's Developer Platform work: Harbour (developer workflow orchestration), Mentor (standardized CI/CD), Agora (engineering practices/community), IT Health (engineering metrics). Public descriptions are inspiration, not evidence of a gap in their products or a claim of internal architectural knowledge.
 - Provide a local, repeatable demo with no GitHub credentials, cloud account, paid AI service or public hosting requirement.
 
 ### Non-goals
 
 - No complete GitHub Actions interpreter, replacement CI runner, automatic production deployment, code execution engine, or universal compatibility guarantee.
-- No employer repositories, customer data, internal configurations or credentials. Use personal, explicitly authorized or public repositories and synthetic fixtures.
+- Use synthetic fixtures and personal, explicitly authorized or public repositories.
 - No running arbitrary YAML, executing shell content found in analyzed workflows, or exposing real secrets to tests.
 - Do not infer runtime success from static analysis. Unknown or unsupported behaviour must be visible.
 - No automatic changes to repositories, branch protection, merges or mutable tags in the MVP.
@@ -72,11 +73,11 @@ Ripple is not a competitor to GitHub Actions. It is a compatibility analysis lay
 5. Navigate at least one multi-hop exposure path. If the intermediate workflow's own contract is unchanged, do not label downstream repositories as definitively broken solely because of that path.
 6. Distinguish moving references from immutable SHA references and planned updates; don't assert that a pinned caller breaks immediately.
 7. Mark unresolved reference or expression-dependent evidence as indeterminate; report coverage and limitations.
-8. Read from a small opt-in personal GitHub demo organization or repositories, or document the precise integration blocker if credentials are unavailable. No employer access.
+8. Read from a small opt-in personal GitHub demo organization or repositories, or document the precise integration blocker if credentials are unavailable.
 9. Repeat the identical analysis and verify the normalized report is stable. Persist and retrieve it in MongoDB.
 10. Run tests, export a report, and record the 60–90 second demo. Publish honest setup instructions and limitations.
 
-Timebox: target a working P0 before the anticipated January 5 application window. P1 and P2 are incremental, not mandatory features for that date.
+Target a working P0 within the initial ten-day implementation plan, with incremental P1 and P2 releases thereafter.
 
 ## 3. Product experience
 
@@ -150,7 +151,7 @@ The report must differentiate these outcomes from runtime behaviour that static 
 - **Compatibility runs (P1):** paired run outcomes, links to test jobs and sanitized artifacts.
 - **Settings:** GitHub installation status, permissions, fixture reset, local data removal; no display of any secrets.
 
-Use an original, accessible frontend. Results have evidence and severity, not decorative metrics. Empty states explain missing permissions, unavailable refs and unsupported syntax. Label fixtures as illustrative, never as real company data.
+Use an original, accessible frontend. Results show evidence and severity. Empty states explain missing permissions, unavailable refs and unsupported syntax. Label fixtures as synthetic.
 
 ## 4. System architecture and stack
 
@@ -188,9 +189,9 @@ flowchart TD
 | AWS (optional) | S3 artifact export or temporary ECS/Fargate + ECR + CloudWatch with a supported MongoDB deployment | Optional hands-on learning, not public hosting or required infrastructure. |
 | AI (optional) | Local mock first; later a provider adapter with structured results | Explain existing evidence; no dependency for correctness. |
 
-Pin exact dependency, plugin and image versions after checking compatibility and supported releases at bootstrap; do not guess the employer's deployed versions. Keep the project modular; do not add a broker unless job volume warrants it.
+Pin exact dependency, plugin and image versions after checking compatibility and supported releases at bootstrap. Keep the project modular and introduce a broker when measured job volume warrants it.
 
-### Skills demonstrated for Intact
+### Technical capabilities
 
 - Java + Spring Boot: typed contracts, constructor injection, validation, services, repositories, exception mapping.
 - GitHub: installation auth, selected repository scope, exact commit resolution, pagination, rate and retry handling, CI.
@@ -198,7 +199,7 @@ Pin exact dependency, plugin and image versions after checking compatibility and
 - MongoDB: document modeling and query indexes, compare-and-set jobs; durable immutable results.
 - REST services: command endpoints, asynchronous processing, error semantics and export.
 - AWS: optional real S3 or temporary deployment experiment with a teardown checklist.
-- CI/CD: pipeline contracts, compatibility validation and practice adoption. Not an unofficial clone of Harbour, Mentor or Agora.
+- CI/CD: pipeline contracts and compatibility validation.
 
 ## 5. Domain model and graph semantics
 
@@ -223,11 +224,13 @@ Use GitHub's documented reusable workflow contract as the reference:
 
 - Workflow declaration: top-level `on.workflow_call`, input definitions, secret declarations, output definitions.
 - Job-level workflow calls: `jobs.<job_id>.uses`, `with`, named `secrets` or `inherit`. Do not mistake step-level action calls for reusable workflows.
-- Same-repo `./.github/workflows/file.yml` resolves from the caller's commit. Remote `owner/repo/.github/workflows/file.yml@ref` resolves via the source adapter to an exact SHA with documented ref precedence.
+- Same-repo `./.github/workflows/file.yml` or `$/.github/workflows/file.yml` resolves from the caller's commit. Remote `owner/repo/.github/workflows/file.yml@ref` resolves via the source adapter to an exact SHA with documented ref precedence. The `$/` form is supported by GitHub.com.
 - Normalize YAML using appropriate schema so GitHub's `on` key is not coerced into a boolean; do not silently enable arbitrary object constructors. Reject duplicate keys, malformed documents and oversized files; limit YAML depth/aliases/tokens.
 - Only supported literal shapes are evaluated statically. Context expressions (e.g. `${{ matrix.java }}`), inherited secrets, conditional execution and complex output references can be unknown. Never evaluate expressions, shell commands or arbitrary YAML tags.
 - Recognize simple string references to `needs.<job>.outputs.<output>` when they clearly point to the identified call; expression parsing has declared limits. For complex references mark evidence indeterminate.
 - Track absent vs explicitly supplied values (including null); retain scalar kind rather than auto-coercing. Unknown or invalid combinations receive a diagnostic.
+
+See the [implemented parser scope](docs/workflow-parser.md) for the precise supported forms, safety bounds and uncertainty representation.
 
 ### Graph construction and traversal
 
@@ -459,14 +462,14 @@ ripple/
 
 Planning documents live at the repo root under their canonical names; companion links already point to them.
 
-### Portfolio release checklist
+### Release checklist
 
 - Runnable source repository, clearly scoped README and setup/cleanup instructions.
 - Original screenshots or a 60–90 second demo embedded or linked from README.
 - Architecture and implementation guides; ADRs on version pinning, Mongo persistence, unsupported syntax and runner trust boundaries.
 - Real tests and reproducible fixture data; optional screenshot of a personal authorized GitHub import.
 - Concise results with honest measured benchmark and known limitations.
-- No actual employer assets or data; no secret values; check name and license availability.
+- Verify that fixture data is synthetic, credentials are excluded, and the name and license are available.
 
 ## 13. References and open decisions
 
@@ -478,6 +481,5 @@ Public technical references (verify versions and configuration while implementin
 - GitHub installation authentication: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation
 - Webhook validation: https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries
 - GitHub Actions trusted workflow boundaries: https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
-- Public Intact context: https://www.linkedin.com/posts/luke-shannon-a41283_intact-idp-activity-7311473786397044736-3TZ2 and https://www.linkedin.com/pulse/community-driven-approach-implementing-practices-large-luke-shannon-anhwc
 
 Open decisions: final Java/Spring/dependency versions, license and product name availability; which personal repositories to install the app on; exact static output-expression support; practical test-harness restrictions; whether AWS/AI are worth investing further time. Validate the market and adoption independently before describing Ripple as a startup. No actual application implementation or deployment is claimed by this specification.

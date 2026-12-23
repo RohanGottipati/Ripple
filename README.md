@@ -2,9 +2,11 @@
 
 Know what will break before you update a shared CI/CD workflow.
 
-Ripple analyzes the downstream impact of changing a reusable GitHub Actions workflow: it builds a version-aware dependency graph, diffs the baseline and candidate contracts, and reports which call sites are affected, exposed or indeterminate. Static analysis only; nothing is executed.
+Ripple is being built to analyze the downstream impact of changing a reusable GitHub Actions workflow. The planned engine compares workflow contracts, maps dependencies and reports affected consumers using static analysis.
 
-> Status: Day 1 bootstrap. See [ARCHITECTURE.md](./ARCHITECTURE.md) for scope and [IMPLEMENTATION.md](./IMPLEMENTATION.md) for the build plan.
+**Status — Day 2 complete.** The backend can parse reusable-workflow contracts, call sites and diagnostics from YAML. The next milestone is the version-aware dependency graph.
+
+Open the [living architecture diagram](docs/architecture.html) in a browser for a visual overview of the current implementation. See the [parser documentation](docs/workflow-parser.md) for supported syntax, limitations and verified fixtures, [ARCHITECTURE.md](./ARCHITECTURE.md) for product scope and [IMPLEMENTATION.md](./IMPLEMENTATION.md) for the build plan.
 
 ## Prerequisites
 
@@ -27,8 +29,8 @@ curl -fsS http://localhost:8080/actuator/health
 | `backend/domain` | Pure Java: contracts, parser port, graph, analyzer (`dev.ripple.domain.*`) |
 | `backend/platform` | Spring Boot app, adapters, MongoDB, jobs, APIs (`dev.ripple.platform.*`) |
 | `web` | React + TypeScript UI (Day 8) |
-| `fixtures` | Synthetic org: `repositories/`, `expected/` golden reports |
-| `docs/adr`, `docs/demo` | Decision records, demo assets |
+| `fixtures` | Synthetic parser YAML and golden results; repository organization planned for Day 3 |
+| `docs` | Living architecture diagram, parser documentation, decision records and demo assets |
 | `infra` | Compose/infra assets (Day 9) |
 
-Fixtures are synthetic. No employer code, data or credentials are used.
+Fixtures use synthetic data and demo repositories.

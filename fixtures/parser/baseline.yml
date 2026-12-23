@@ -1,0 +1,23 @@
+name: Build
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        type: string
+        required: false
+        default: '17'
+      legacy-mode:
+        type: boolean
+        required: false
+        default: false
+    outputs:
+      report-id:
+        value: ${{ jobs.build.outputs.report-id }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      report-id: ${{ steps.report.outputs.id }}
+    steps:
+      - id: report
+        run: echo "id=demo" >> "$GITHUB_OUTPUT"

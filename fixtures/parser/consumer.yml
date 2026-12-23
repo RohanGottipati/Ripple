@@ -1,0 +1,20 @@
+name: Consumer
+on: push
+jobs:
+  build:
+    uses: ripple-demo/platform/.github/workflows/build.yml@v1
+    with:
+      java-version: "21"
+      legacy-mode: false
+  helper:
+    uses: ./.github/workflows/helper.yml
+    with:
+      enabled: true
+    secrets:
+      token: ${{ secrets.SYNTHETIC_TOKEN }}
+  publish:
+    needs: [build, helper]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ needs.build.outputs.report-id }}"

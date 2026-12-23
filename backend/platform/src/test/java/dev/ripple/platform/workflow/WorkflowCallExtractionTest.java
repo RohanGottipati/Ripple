@@ -22,7 +22,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class WorkflowCallExtractionTest {
-    private static final RepositoryId REPOSITORY = new RepositoryId("fixture", "claims-api-1");
+    private static final RepositoryId REPOSITORY = new RepositoryId("fixture", "catalog-api-1");
     private static final CommitSha COMMIT = new CommitSha("c".repeat(40));
     private static final WorkflowLocator CALLER = new WorkflowLocator(REPOSITORY,
             new WorkflowPath(".github/workflows/ci.yml"), COMMIT);
@@ -309,6 +309,8 @@ class WorkflowCallExtractionTest {
 
         assertThat(call(parsed, "build").referencedOutputs()).isEmpty();
         assertThat(call(parsed, "build").uncertainOutputReferences()).isTrue();
+        assertThat(parsed.diagnostics()).extracting(ParseDiagnostic::code)
+                .contains("INVALID_JOB_NEEDS", "UNCERTAIN_OUTPUT_REFERENCE");
     }
 
     @Test
@@ -334,6 +336,77 @@ class WorkflowCallExtractionTest {
 
         assertThat(parsed.calls()).isEmpty();
         assertThat(parsed.diagnostics()).extracting(ParseDiagnostic::code).containsExactly("INVALID_JOBS");
+    }
+
+    @Test
+    void conditionalMatrixCallPreservesDependencyAndExecutionLimitations() {
+        var parsed = parser.parse(CALLER, """
+                on: push
+                jobs:
+                  build:
+                    if: false
+                    strategy:
+                      matrix:
+                        java: ['17', '21']
+                    uses: demo/platform/.github/workflows/build.yml@v1
+                    with:
+                      java-version: ${{ matrix.java }}
+                    permissions:
+                      contents: read
+                    concurrency: demo-build
+                """);
+
+        CallSite call = call(parsed, "build");
+        assertThat(call.destination().kind()).isEqualTo(WorkflowRef.Kind.REF_LITERAL);
+        assertThat(call.limitations()).containsExactlyInAnyOrder(
+                CallSite.Limitation.CONDITIONAL_EXECUTION, CallSite.Limitation.MATRIX_EXECUTION);
+        assertThat(call.suppliedInputs()).containsEntry("java-version", new InputValue(ValueKind.EXPRESSION, Optional.empty()));
+        assertThat(parsed.diagnostics()).extracting(ParseDiagnostic::code)
+                .containsExactlyInAnyOrder("CONDITIONAL_CALL", "MATRIX_CALL", "DYNAMIC_CALL_INPUT");
+        assertThat(parsed.diagnostics()).allMatch(diagnostic -> diagnostic.severity() == ParseDiagnostic.Severity.WARNING);
+    }
+
+    @Test
+    void invalidCallConfigurationPreservesKnownDestinationAndContract() {
+        var parsed = parser.parse(CALLER, """
+                on: workflow_call
+                jobs:
+                  build:
+                    uses: ./.github/workflows/build.yml
+                    runs-on: ubuntu-latest
+                    if: [invalid]
+                    strategy:
+                      matrix: 42
+                    needs: ${{ vars.jobs }}
+                """);
+
+        CallSite call = call(parsed, "build");
+        assertThat(parsed.contract()).isPresent();
+        assertThat(call.destination().kind()).isEqualTo(WorkflowRef.Kind.SAME_COMMIT);
+        assertThat(call.limitations()).containsExactlyInAnyOrder(CallSite.Limitation.INVALID_JOB_CONFIGURATION,
+                CallSite.Limitation.CONDITIONAL_EXECUTION, CallSite.Limitation.MATRIX_EXECUTION);
+        assertThat(parsed.diagnostics()).extracting(ParseDiagnostic::code).containsExactlyInAnyOrder(
+                "UNSUPPORTED_CALL_JOB_FIELD", "INVALID_CALL_CONDITION", "INVALID_CALL_MATRIX", "INVALID_CALL_NEEDS");
+        assertThat(parsed.diagnostics()).allMatch(diagnostic -> diagnostic.severity() == ParseDiagnostic.Severity.ERROR);
+    }
+
+    @Test
+    void malformedDownstreamStepsMakeOutputCoverageUncertain() {
+        var parsed = parser.parse(CALLER, """
+                on: push
+                jobs:
+                  build:
+                    uses: ./.github/workflows/build.yml
+                  publish:
+                    needs: build
+                    steps:
+                      run: echo "${{ needs.build.outputs.report }}"
+                """);
+
+        assertThat(call(parsed, "build").referencedOutputs()).isEmpty();
+        assertThat(call(parsed, "build").uncertainOutputReferences()).isTrue();
+        assertThat(parsed.diagnostics()).extracting(ParseDiagnostic::code)
+                .containsExactly("INVALID_JOB_STEPS", "UNCERTAIN_OUTPUT_REFERENCE");
     }
 
     @Test

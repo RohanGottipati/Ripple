@@ -50,6 +50,19 @@
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <testResource>
+                <directory>${project.basedir}/../../fixtures</directory>
+                <targetPath>fixtures</targetPath>
+                <includes>
+                    <include>parser/**</include>
+                    <include>expected/parser/**</include>
+                </includes>
+            </testResource>
+        </testResources>
         <plugins>
             <!-- Boot repackage lives only on the platform module. -->
             <plugin>

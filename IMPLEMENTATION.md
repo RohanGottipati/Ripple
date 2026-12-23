@@ -2,10 +2,11 @@
 
 **Companion:** [ARCHITECTURE.md](./ARCHITECTURE.md) (source of truth for feature scope, semantics and security boundaries)  
 **Goal:** Build a credible local MVP of shared CI/CD workflow compatibility analysis, with substantive Java/Spring Boot code.  
-**Timeline:** 10 focused development days for P0, then optional phases. Treat dates as timeboxes and test gates as requirements. Target a usable demo before the anticipated early-January Intact Summer 2027 posting window.  
+**Timeline:** 10 focused development days for P0, followed by optional phases. Treat dates as timeboxes and test gates as requirements.
+
 **Owner:** Rohan Gottipati
 
-> Ripple is an independent developer tool. Develop against synthetic fixtures and personally authorized repositories only. No Intact code, data, account or internal systems. Public hosting, cloud spend, privileged GitHub access, production deployments and AI are not required.
+> Ripple is an independent developer tool. Develop against synthetic fixtures and personally authorized repositories. The core MVP runs locally with fixture data and read-only integration.
 
 ## 0. Working rules and milestone plan
 
@@ -13,8 +14,9 @@
 2. Commit the specification before beginning. Track significant decisions with short ADRs.
 3. Build the smallest complete vertical slice first, then expand the supported syntax and integrations. Each milestone must have tests and a manual demonstration.
 4. Keep the fixture mode runnable from a fresh clone. Document every unsupported construct.
-5. Write the core Java parser adapter, graph traversal, compatibility evaluator, Mongo job claim and at least one Spring endpoint yourself; use AI to explain, review and suggest tests, not as a substitute for understanding.
+5. Use each implementation step to understand the technology and architecture. Review the core Java parser adapter, graph traversal, compatibility evaluator, Mongo job claim and Spring endpoints with implementation explanations, source walkthroughs and automated tests.
 6. Preserve a runnable P0 release/tag and a 60–90 second demo. Optional phases must not break local reproduction.
+7. Update the same [living architecture page](docs/architecture.html) at each milestone. Reflect the modules and data flow that actually work, verification results, remaining capabilities and the next development step. Keep the README status and implementation documentation in agreement.
 
 | Timebox | Milestone | Required working output |
 |---|---|---|
@@ -27,12 +29,12 @@
 | Day 7 | GitHub read-only adapter | Import opted-in demo repositories and exact commits |
 | Day 8 | React UI and graph | Full demo UX using real backend, no fake results |
 | Day 9 | End-to-end and failure tests | Golden report, local Compose, measured benchmark |
-| Day 10 | Package and portfolio | README, video, screenshots, reproducible release |
+| Day 10 | Package and release | README, video, screenshots, reproducible release |
 | After P0 | Signed webhooks + PR checks | Opt-in automated analyses and report status |
 | After P0 | Controlled compatibility matrix | Paired baseline/candidate tests in demo repos |
 | Stretch | AI explanations, temporary AWS, rollout assistance | Only if the core is strong and preparation time permits |
 
-A focused engine and polished demo beat a half-finished infrastructure stack. Do not sacrifice interview preparation to deploy publicly. Aim for 60–90 minutes a day of independent Java interview practice alongside the project.
+Prioritize the working analysis engine, reproducible local setup and a clear demonstration. Review the technology and architecture as each milestone is completed.
 
 ## 1. Day 1 — Java, Maven, Spring, repository setup
 
@@ -133,18 +135,20 @@ Tasks:
 **Gate:** Golden parsed workflow fixture and unit suite match expected contracts, calls and diagnostics. No runtime code execution.  
 **Commit:** `feat: typed workflow contract and safe parser`
 
+**Day 2 complete.** Six synthetic parser fixtures and their expected parsed results are in `fixtures/parser` and `fixtures/expected/parser/golden.json`. See [workflow parser documentation](docs/workflow-parser.md) for coverage, limits and verification.
+
 ## 3. Day 3 — Fixture organization and dependency graph
 
 Read architecture §5. Start with an in-memory adapter.
 
 ### Seed data
 
-Create a manifest with stable fake repo IDs, repo names and fake 40-character commit IDs generated consistently for fixture simulation. These are fixture labels, not claims about GitHub history. A fixture repo maps each commit to workflow file content and branch/tag mappings. Use an original demo namespace, not Intact or a real company's data.
+Create a manifest with stable fake repo IDs, repo names and fake 40-character commit IDs generated consistently for fixture simulation. A fixture repo maps each commit to workflow file content and branch/tag mappings. Use an original demo namespace and synthetic data.
 
 | Repo | Scenario |
 |---|---|
 | platform | Central shared build A and candidate B, symbolic v1 points to A |
-| claims-api | Direct call omitting new required java-version |
+| catalog-api | Direct call omitting new required java-version |
 | payments-service | Direct call supplies correct string version |
 | reporting-service | Direct call passes removed legacy-mode |
 | customer-api | Direct call reads removed report-id output |
@@ -152,7 +156,7 @@ Create a manifest with stable fake repo IDs, repo names and fake 40-character co
 | integration-wrapper | Intermediate reusable workflow calls central build; direct compatibility check against B |
 | notifications-service | Calls integration-wrapper; transitive exposure, no assumed direct central contract failure |
 
-Add separate fixture cases for unknown expression, an inherited secret, out-of-scope ref, cycles and missing target. Define an expected report after calculating actual call-site counts. Include snapshots for fixed commits and ensure fixture graphs are intentional, not synthetic claims about a real employer.
+Add separate fixture cases for unknown expression, an inherited secret, out-of-scope ref, cycles and missing target. Define an expected report after calculating actual call-site counts. Include snapshots for fixed commits and document the intended fixture relationships.
 
 Folder example:
 
@@ -160,7 +164,7 @@ Folder example:
 fixtures/
   org-manifest.json
   repositories/platform/<fixture-sha>/.github/workflows/build.yml
-  repositories/claims-api/<fixture-sha>/.github/workflows/ci.yml
+  repositories/catalog-api/<fixture-sha>/.github/workflows/ci.yml
   ...
   expected/p0-impact.json
 ```
@@ -418,7 +422,7 @@ Document one architectural decision each for: pure domain separation, Mongo vs r
 **Gate:** Clean setup and repeatable tests pass; normalized report hashes match; benchmark records actual observations.  
 **Commit:** `test: harden fixtures integration and reproducibility`
 
-## 10. Day 10 — Portfolio-ready release
+## 10. Day 10 — Documented MVP release
 
 ### README
 
@@ -430,7 +434,7 @@ Document one architectural decision each for: pure domain separation, Mongo vs r
 - Supported contract rules, unknown conditions, coverage and limitations.
 - How to run unit/integration/e2e tests; actual benchmark results and methodology if measured.
 - License choice only after checking third-party compatibility; confirm name availability before publishing.
-- No claims about access to Intact or a company endorsement. No fictitious measured impact.
+- Document the actual measured results and verification methodology.
 
 ### 60–90 second demo script
 
@@ -441,9 +445,9 @@ Document one architectural decision each for: pure domain separation, Mongo vs r
 5. 63–78s: export report; show real GitHub import if implemented and tested; otherwise demo fixtures openly.
 6. 78–90s: explain Java/Spring Boot core, Mongo durability, GitHub integration and local Compose startup. Optional mention of next steps, not unimplemented features presented as done.
 
-### Hiring-manager readiness
+### Release readiness
 
-Before sharing your GitHub link, make README first screen compelling, video accessible, tests visible, code readable, repo link public if intended, and no employer assets/secrets present. Email should focus on your prior Intact term and interest in DXCoE; briefly link Ripple as independent evidence of Java/Spring Boot and developer infrastructure learning. Do not imply the tool is used by Intact.
+Before sharing the repository, verify the README, demo accessibility, test results, readable code, setup instructions and exclusion of credentials.
 
 **Gate:** tag a working P0 release after tests and actual recorded demo; include limitations and future phases.  
 **Commit:** `docs: ship Ripple demo and documented release`
@@ -470,7 +474,7 @@ Public CI/CD infrastructure is powerful but dangerous if a compatibility tool bl
 
 ### Build smallest safe test harness
 
-1. Create a controlled demo consumer repo with harmless sample project and fixed reviewed test-harness workflow. Use known commit SHAs. No production deploy step, cloud secret, employer data or credential-bearing environment.
+1. Create a controlled demo consumer repo with a synthetic sample project and fixed reviewed test-harness workflow. Use known commit SHAs and an isolated, credential-free test environment.
 2. Create two reviewed fixture wrappers with literal pinned reusable workflow references (A and B); reusable workflow uses refs cannot simply be parameterized dynamically. Alternatively prepare reviewed test PRs and run normal unprivileged test workflows on selected trusted demo code. Do not alter other repos automatically.
 3. Define `TestPlan` with baseline/candidate revision IDs, consumer fixture SHA, trusted harness ID, bounded matrix and explicit approval record. Verify the entire plan against server-side allowlists. Never run arbitrary repository commands submitted via the UI.
 4. Implement `CompatibilityTestAdapter` with a fixture/mock first, then GitHub Actions REST adapter for supported workflow dispatch/status access (validate permissions and dispatch semantics in official docs). Select fixed reviewed harness; send only validated fixture inputs. Track exact run identity through known correlation IDs and verify run belongs to test plan; if ambiguous, mark NEEDS_REVIEW.
@@ -505,7 +509,7 @@ Preview proposed changed pinned refs or explicit literal inputs for a demo repo,
 
 ### Infrastructure expansion
 
-Do not add Kafka/RabbitMQ/Redis/Kubernetes simply to inflate the resume stack. Consider external queues only when there is a clear workload or scaling problem measured by job throughput. Consider composite actions, other CI providers or organization-wide strategy only after validating feature demand.
+Consider external queues and infrastructure when job throughput reveals a clear workload or scaling problem. Consider composite actions, other CI providers or organization-wide strategy after validating feature demand.
 
 ## 14. Troubleshooting
 
@@ -524,7 +528,7 @@ Do not add Kafka/RabbitMQ/Redis/Kubernetes simply to inflate the resume stack. C
 | Tests unavailable | Show static result + test not run; never fabricate successful dynamic tests. |
 | AWS work blocking MVP | Switch to local artifact storage and local Compose. Resume optional experiment later. |
 
-## 15. Interview checklist
+## 15. Technical walkthrough
 
 You should be able to explain:
 
@@ -548,8 +552,8 @@ Keep technical claims accurate and tied to code you can walk through.
 - [ ] README demo video/screenshots and limitations present.
 - [ ] GitHub read-only integration verified or accurately identified as incomplete.
 - [ ] All names, links, ports and commands reflect actual repo setup.
-- [ ] No credentials, employer material, secret-bearing logs or false claims.
+- [ ] Synthetic fixtures, sanitized logs, excluded credentials and verified product claims.
 - [ ] Check name availability and license before public release.
 - [ ] Publicly share only when repository is ready.
 
-**Important:** These documents specify a proposed implementation. They do not establish that Ripple has already been built, deployed, benchmarked, uniquely positioned in the market or endorsed by Intact. Finish the working vertical slice first; interview preparation remains a priority.
+**Implementation status.** Use the living architecture page and validated test results to track which milestones have been implemented and verified.

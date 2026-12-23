@@ -1,0 +1,11 @@
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        type: string
+        default: 21
+jobs:
+  build:
+    uses: ${{ vars.WORKFLOW_TARGET }}
+    with: ${{ vars.INPUTS }}
+    secrets: ${{ vars.SECRETS }}

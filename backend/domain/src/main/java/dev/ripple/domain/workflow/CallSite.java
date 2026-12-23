@@ -11,7 +11,13 @@ import java.util.Set;
 public record CallSite(WorkflowLocator caller, String jobId, WorkflowRef destination,
                        Map<String, InputValue> suppliedInputs, boolean uncertainInputNames, SecretUsage secrets,
                        Set<String> referencedOutputs, boolean uncertainOutputReferences,
-                       Optional<SourceSpan> sourceSpan) {
+                       Set<Limitation> limitations, Optional<SourceSpan> sourceSpan) {
+    public enum Limitation {
+        CONDITIONAL_EXECUTION,
+        MATRIX_EXECUTION,
+        INVALID_JOB_CONFIGURATION
+    }
+
     public CallSite {
         Objects.requireNonNull(caller, "caller");
         if (jobId == null || jobId.isBlank()) {
@@ -21,7 +27,16 @@ public record CallSite(WorkflowLocator caller, String jobId, WorkflowRef destina
         suppliedInputs = Map.copyOf(suppliedInputs);
         Objects.requireNonNull(secrets, "secrets");
         referencedOutputs = Set.copyOf(referencedOutputs);
+        limitations = Set.copyOf(limitations);
         Objects.requireNonNull(sourceSpan, "sourceSpan");
+    }
+
+    public CallSite(WorkflowLocator caller, String jobId, WorkflowRef destination,
+                    Map<String, InputValue> suppliedInputs, boolean uncertainInputNames, SecretUsage secrets,
+                    Set<String> referencedOutputs, boolean uncertainOutputReferences,
+                    Optional<SourceSpan> sourceSpan) {
+        this(caller, jobId, destination, suppliedInputs, uncertainInputNames, secrets, referencedOutputs,
+                uncertainOutputReferences, Set.of(), sourceSpan);
     }
 
     public CallSite(WorkflowLocator caller, String jobId, WorkflowRef destination,

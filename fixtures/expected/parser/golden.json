@@ -1,0 +1,488 @@
+[
+  {
+    "source": "baseline.yml",
+    "expected": {
+      "locator": {
+        "repository": {
+          "provider": "fixture",
+          "id": "platform-1"
+        },
+        "path": {
+          "value": ".github/workflows/build.yml"
+        },
+        "commit": {
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "contract": {
+        "inputs": {
+          "java-version": {
+            "name": "java-version",
+            "type": "STRING",
+            "required": false,
+            "defaultValue": {
+              "kind": "STRING",
+              "normalizedLiteral": "17"
+            }
+          },
+          "legacy-mode": {
+            "name": "legacy-mode",
+            "type": "BOOLEAN",
+            "required": false,
+            "defaultValue": {
+              "kind": "BOOLEAN",
+              "normalizedLiteral": "false"
+            }
+          }
+        },
+        "secrets": {},
+        "outputs": [
+          "report-id"
+        ]
+      },
+      "calls": [],
+      "diagnostics": []
+    }
+  },
+  {
+    "source": "candidate.yml",
+    "expected": {
+      "locator": {
+        "repository": {
+          "provider": "fixture",
+          "id": "platform-1"
+        },
+        "path": {
+          "value": ".github/workflows/build.yml"
+        },
+        "commit": {
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "contract": {
+        "inputs": {
+          "java-version": {
+            "name": "java-version",
+            "type": "STRING",
+            "required": true,
+            "defaultValue": null
+          }
+        },
+        "secrets": {},
+        "outputs": []
+      },
+      "calls": [],
+      "diagnostics": []
+    }
+  },
+  {
+    "source": "consumer.yml",
+    "expected": {
+      "locator": {
+        "repository": {
+          "provider": "fixture",
+          "id": "catalog-api-1"
+        },
+        "path": {
+          "value": ".github/workflows/ci.yml"
+        },
+        "commit": {
+          "value": "cccccccccccccccccccccccccccccccccccccccc"
+        }
+      },
+      "contract": null,
+      "calls": [
+        {
+          "caller": {
+            "repository": {
+              "provider": "fixture",
+              "id": "catalog-api-1"
+            },
+            "path": {
+              "value": ".github/workflows/ci.yml"
+            },
+            "commit": {
+              "value": "cccccccccccccccccccccccccccccccccccccccc"
+            }
+          },
+          "jobId": "build",
+          "destination": {
+            "literal": "ripple-demo/platform/.github/workflows/build.yml@v1",
+            "kind": "REF_LITERAL",
+            "repositoryName": "ripple-demo/platform",
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "ref": "v1",
+            "resolvedLocator": null,
+            "unresolvedReason": null
+          },
+          "suppliedInputs": {
+            "java-version": {
+              "kind": "STRING",
+              "normalizedLiteral": "21"
+            },
+            "legacy-mode": {
+              "kind": "BOOLEAN",
+              "normalizedLiteral": "false"
+            }
+          },
+          "uncertainInputNames": false,
+          "secrets": {
+            "mode": "NONE",
+            "names": []
+          },
+          "referencedOutputs": [
+            "report-id"
+          ],
+          "uncertainOutputReferences": false,
+          "limitations": [],
+          "sourceSpan": {
+            "startLine": 5,
+            "startColumn": 11,
+            "endLine": 5,
+            "endColumn": 62
+          }
+        },
+        {
+          "caller": {
+            "repository": {
+              "provider": "fixture",
+              "id": "catalog-api-1"
+            },
+            "path": {
+              "value": ".github/workflows/ci.yml"
+            },
+            "commit": {
+              "value": "cccccccccccccccccccccccccccccccccccccccc"
+            }
+          },
+          "jobId": "helper",
+          "destination": {
+            "literal": "./.github/workflows/helper.yml",
+            "kind": "SAME_COMMIT",
+            "repositoryName": null,
+            "path": {
+              "value": ".github/workflows/helper.yml"
+            },
+            "ref": null,
+            "resolvedLocator": {
+              "repository": {
+                "provider": "fixture",
+                "id": "catalog-api-1"
+              },
+              "path": {
+                "value": ".github/workflows/helper.yml"
+              },
+              "commit": {
+                "value": "cccccccccccccccccccccccccccccccccccccccc"
+              }
+            },
+            "unresolvedReason": null
+          },
+          "suppliedInputs": {
+            "enabled": {
+              "kind": "BOOLEAN",
+              "normalizedLiteral": "true"
+            }
+          },
+          "uncertainInputNames": false,
+          "secrets": {
+            "mode": "NAMED",
+            "names": [
+              "token"
+            ]
+          },
+          "referencedOutputs": [],
+          "uncertainOutputReferences": false,
+          "limitations": [],
+          "sourceSpan": {
+            "startLine": 10,
+            "startColumn": 11,
+            "endLine": 10,
+            "endColumn": 41
+          }
+        }
+      ],
+      "diagnostics": []
+    }
+  },
+  {
+    "source": "uncertain.yml",
+    "expected": {
+      "locator": {
+        "repository": {
+          "provider": "fixture",
+          "id": "matrix-service-1"
+        },
+        "path": {
+          "value": ".github/workflows/ci.yml"
+        },
+        "commit": {
+          "value": "dddddddddddddddddddddddddddddddddddddddd"
+        }
+      },
+      "contract": null,
+      "calls": [
+        {
+          "caller": {
+            "repository": {
+              "provider": "fixture",
+              "id": "matrix-service-1"
+            },
+            "path": {
+              "value": ".github/workflows/ci.yml"
+            },
+            "commit": {
+              "value": "dddddddddddddddddddddddddddddddddddddddd"
+            }
+          },
+          "jobId": "matrix-build",
+          "destination": {
+            "literal": "ripple-demo/platform/.github/workflows/build.yml@release/v1",
+            "kind": "REF_LITERAL",
+            "repositoryName": "ripple-demo/platform",
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "ref": "release/v1",
+            "resolvedLocator": null,
+            "unresolvedReason": null
+          },
+          "suppliedInputs": {
+            "java-version": {
+              "kind": "EXPRESSION",
+              "normalizedLiteral": null
+            },
+            "fallback": {
+              "kind": "NULL",
+              "normalizedLiteral": null
+            }
+          },
+          "uncertainInputNames": false,
+          "secrets": {
+            "mode": "INHERIT",
+            "names": []
+          },
+          "referencedOutputs": [],
+          "uncertainOutputReferences": true,
+          "limitations": [
+            "CONDITIONAL_EXECUTION",
+            "MATRIX_EXECUTION"
+          ],
+          "sourceSpan": {
+            "startLine": 8,
+            "startColumn": 11,
+            "endLine": 8,
+            "endColumn": 70
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "WARNING",
+          "code": "UNCERTAIN_OUTPUT_REFERENCE",
+          "message": "Workflow output usage could not be determined statically",
+          "sourceSpan": {
+            "startLine": 17,
+            "startColumn": 14,
+            "endLine": 17,
+            "endColumn": 67
+          }
+        },
+        {
+          "severity": "WARNING",
+          "code": "DYNAMIC_CALL_INPUT",
+          "message": "Supplied input depends on a workflow expression",
+          "sourceSpan": {
+            "startLine": 10,
+            "startColumn": 21,
+            "endLine": 10,
+            "endColumn": 39
+          }
+        },
+        {
+          "severity": "WARNING",
+          "code": "NULL_CALL_INPUT",
+          "message": "Supplied input is explicitly null",
+          "sourceSpan": {
+            "startLine": 11,
+            "startColumn": 17,
+            "endLine": 11,
+            "endColumn": 21
+          }
+        },
+        {
+          "severity": "WARNING",
+          "code": "INHERITED_CALL_SECRETS",
+          "message": "Inherited secret availability cannot be determined statically",
+          "sourceSpan": {
+            "startLine": 12,
+            "startColumn": 14,
+            "endLine": 12,
+            "endColumn": 21
+          }
+        },
+        {
+          "severity": "WARNING",
+          "code": "CONDITIONAL_CALL",
+          "message": "Workflow call execution depends on a condition",
+          "sourceSpan": {
+            "startLine": 4,
+            "startColumn": 9,
+            "endLine": 4,
+            "endColumn": 39
+          }
+        },
+        {
+          "severity": "WARNING",
+          "code": "MATRIX_CALL",
+          "message": "Workflow call matrix expansion is outside static analysis",
+          "sourceSpan": {
+            "startLine": 7,
+            "startColumn": 9,
+            "endLine": 8,
+            "endColumn": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": "invalid-contract.yml",
+    "expected": {
+      "locator": {
+        "repository": {
+          "provider": "fixture",
+          "id": "invalid-1"
+        },
+        "path": {
+          "value": ".github/workflows/ci.yml"
+        },
+        "commit": {
+          "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      },
+      "contract": null,
+      "calls": [
+        {
+          "caller": {
+            "repository": {
+              "provider": "fixture",
+              "id": "invalid-1"
+            },
+            "path": {
+              "value": ".github/workflows/ci.yml"
+            },
+            "commit": {
+              "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            }
+          },
+          "jobId": "build",
+          "destination": {
+            "literal": "",
+            "kind": "UNRESOLVED",
+            "repositoryName": null,
+            "path": null,
+            "ref": null,
+            "resolvedLocator": null,
+            "unresolvedReason": "DYNAMIC_WORKFLOW_REFERENCE"
+          },
+          "suppliedInputs": {},
+          "uncertainInputNames": true,
+          "secrets": {
+            "mode": "UNKNOWN",
+            "names": []
+          },
+          "referencedOutputs": [],
+          "uncertainOutputReferences": false,
+          "limitations": [],
+          "sourceSpan": {
+            "startLine": 9,
+            "startColumn": 11,
+            "endLine": 9,
+            "endColumn": 38
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "ERROR",
+          "code": "INPUT_DEFAULT_TYPE_MISMATCH",
+          "message": "Input default does not match the declared input type",
+          "sourceSpan": {
+            "startLine": 6,
+            "startColumn": 18,
+            "endLine": 6,
+            "endColumn": 20
+          }
+        },
+        {
+          "severity": "ERROR",
+          "code": "DYNAMIC_WORKFLOW_REFERENCE",
+          "message": "Reusable workflow destinations cannot contain expressions",
+          "sourceSpan": {
+            "startLine": 9,
+            "startColumn": 11,
+            "endLine": 9,
+            "endColumn": 38
+          }
+        },
+        {
+          "severity": "ERROR",
+          "code": "INVALID_CALL_INPUTS",
+          "message": "Supplied workflow inputs must be a mapping",
+          "sourceSpan": {
+            "startLine": 10,
+            "startColumn": 11,
+            "endLine": 10,
+            "endColumn": 29
+          }
+        },
+        {
+          "severity": "ERROR",
+          "code": "INVALID_CALL_SECRETS",
+          "message": "Workflow secrets must be a named mapping or inherit",
+          "sourceSpan": {
+            "startLine": 11,
+            "startColumn": 14,
+            "endLine": 11,
+            "endColumn": 33
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": "duplicate-key.yml",
+    "expected": {
+      "locator": {
+        "repository": {
+          "provider": "fixture",
+          "id": "duplicate-1"
+        },
+        "path": {
+          "value": ".github/workflows/ci.yml"
+        },
+        "commit": {
+          "value": "ffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "contract": null,
+      "calls": [],
+      "diagnostics": [
+        {
+          "severity": "ERROR",
+          "code": "YAML_DUPLICATE_KEY",
+          "message": "Workflow contains a duplicate YAML mapping key",
+          "sourceSpan": {
+            "startLine": 5,
+            "startColumn": 3,
+            "endLine": 5,
+            "endColumn": 8
+          }
+        }
+      ]
+    }
+  }
+]

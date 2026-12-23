@@ -14,7 +14,6 @@ import java.util.regex.Pattern;
 /** Finds simple output references and flags expression shapes whose usage is uncertain. */
 final class OutputReferenceScanner {
     private static final String IDENTIFIER = "[A-Za-z_][A-Za-z0-9_-]*";
-    private static final Pattern JOB_ID = Pattern.compile(IDENTIFIER);
     private static final String DOT = "\\s*\\.\\s*";
     private static final Pattern SIMPLE_REFERENCE = Pattern.compile(
             "(needs|jobs)" + DOT + "(" + IDENTIFIER + ")" + DOT + "outputs" + DOT + "(" + IDENTIFIER + ")",
@@ -40,9 +39,16 @@ final class OutputReferenceScanner {
     }
 
     void scan(YamlNode.Mapping root, YamlNode.Mapping jobs) {
-        for (YamlNode node : jobs.entries().values()) {
+        for (var entry : jobs.entries().entrySet()) {
+            YamlNode node = entry.getValue();
             if (node instanceof YamlNode.Mapping job) {
-                Scope scope = jobScope(job.entries().get("needs"));
+                YamlNode needs = job.entries().get("needs");
+                WorkflowJobSyntax.Dependencies dependencies = WorkflowJobSyntax.dependencies(needs);
+                Scope scope = new Scope("needs", dependencies.names(), dependencies.complete());
+                if (!dependencies.complete() && !callJobs.contains(entry.getKey())) {
+                    diagnostics.add(new ParseDiagnostic(ParseDiagnostic.Severity.ERROR, "INVALID_JOB_NEEDS",
+                            "Job dependencies must be literal job identifiers", needs.span()));
+                }
                 for (var field : job.entries().entrySet()) {
                     if (!field.getKey().equals("uses") && !field.getKey().equals("needs")
                             && !field.getKey().equals("steps")) {
@@ -50,7 +56,10 @@ final class OutputReferenceScanner {
                     }
                 }
                 scanImplicitCondition(job.entries().get("if"), scope);
-                if (job.entries().get("steps") instanceof YamlNode.Sequence steps) {
+                YamlNode stepsNode = job.entries().get("steps");
+                if (stepsNode != null && callJobs.contains(entry.getKey())) {
+                    markUncertain(possibleJobs(scope), stepsNode);
+                } else if (stepsNode instanceof YamlNode.Sequence steps) {
                     for (YamlNode step : steps.elements()) {
                         if (step instanceof YamlNode.Mapping mapping) {
                             for (var field : mapping.entries().entrySet()) {
@@ -59,9 +68,15 @@ final class OutputReferenceScanner {
                                 }
                             }
                             scanImplicitCondition(mapping.entries().get("if"), scope);
+                        } else {
+                            invalidSteps(scope, step);
                         }
                     }
+                } else if (stepsNode != null) {
+                    invalidSteps(scope, stepsNode);
                 }
+            } else {
+                markUncertain(callJobs, node);
             }
         }
 
@@ -86,27 +101,10 @@ final class OutputReferenceScanner {
         return uncertainJobs.contains(job);
     }
 
-    private Scope jobScope(YamlNode needs) {
-        Set<String> dependencies = new LinkedHashSet<>();
-        boolean complete = true;
-        if (needs instanceof YamlNode.Scalar scalar && isJobId(scalar)) {
-            dependencies.add(scalar.text());
-        } else if (needs instanceof YamlNode.Sequence sequence) {
-            for (YamlNode element : sequence.elements()) {
-                if (element instanceof YamlNode.Scalar scalar && isJobId(scalar)) {
-                    dependencies.add(scalar.text());
-                } else {
-                    complete = false;
-                }
-            }
-        } else if (needs != null) {
-            complete = false;
-        }
-        return new Scope("needs", dependencies, complete);
-    }
-
-    private boolean isJobId(YamlNode.Scalar scalar) {
-        return scalar.kind() == YamlNode.ScalarKind.STRING && JOB_ID.matcher(scalar.text()).matches();
+    private void invalidSteps(Scope scope, YamlNode source) {
+        diagnostics.add(new ParseDiagnostic(ParseDiagnostic.Severity.ERROR, "INVALID_JOB_STEPS",
+                "Job steps must be a sequence of mappings", source.span()));
+        markUncertain(possibleJobs(scope), source);
     }
 
     private void scanNode(YamlNode node, Scope scope) {
@@ -197,10 +195,12 @@ final class OutputReferenceScanner {
                 continue;
             }
             // Index access, wildcard access, or an entire context can refer to any available job.
-            Set<String> possible = !scope.complete() || scope.availableJobs().isEmpty()
-                    ? callJobs : scope.availableJobs();
-            markUncertain(possible, source);
+            markUncertain(possibleJobs(scope), source);
         }
+    }
+
+    private Set<String> possibleJobs(Scope scope) {
+        return !scope.complete() || scope.availableJobs().isEmpty() ? callJobs : scope.availableJobs();
     }
 
     private Set<String> matchingJobs(String name) {

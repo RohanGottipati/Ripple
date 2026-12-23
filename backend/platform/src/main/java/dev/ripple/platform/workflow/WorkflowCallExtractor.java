@@ -8,16 +8,17 @@ import dev.ripple.domain.workflow.WorkflowLocator;
 import dev.ripple.domain.workflow.WorkflowRef;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /** Extracts one call site per recognized reusable-workflow job. */
 final class WorkflowCallExtractor {
-    private static final Pattern JOB_ID = Pattern.compile("[A-Za-z_][A-Za-z0-9_-]*");
+    private static final Set<String> CALL_JOB_FIELDS = Set.of(
+            "name", "uses", "with", "secrets", "strategy", "needs", "if", "concurrency", "permissions", "cache-mode");
     private final WorkflowReferenceParser referenceParser = new WorkflowReferenceParser();
 
     List<CallSite> extract(WorkflowLocator locator, YamlNode.Mapping root, List<ParseDiagnostic> diagnostics) {
@@ -32,12 +33,16 @@ final class WorkflowCallExtractor {
 
         Map<String, YamlNode.Mapping> callJobs = new LinkedHashMap<>();
         for (var entry : jobs.entries().entrySet()) {
-            if (!JOB_ID.matcher(entry.getKey()).matches()) {
+            if (!WorkflowJobSyntax.validJobId(entry.getKey())) {
                 error(diagnostics, "INVALID_JOB_ID", "Workflow job must have a valid literal identifier", entry.getValue());
                 continue;
             }
             if (!(entry.getValue() instanceof YamlNode.Mapping job)) {
                 error(diagnostics, "INVALID_JOB_DEFINITION", "Workflow job must be a mapping", entry.getValue());
+                continue;
+            }
+            if (job.entries().isEmpty()) {
+                error(diagnostics, "EMPTY_JOB_DEFINITION", "Workflow job definition is empty", job);
                 continue;
             }
             if (job.entries().containsKey("uses") || job.entries().containsKey("with")
@@ -58,11 +63,62 @@ final class WorkflowCallExtractor {
             WorkflowRef destination = referenceParser.parse(locator, job, diagnostics);
             SuppliedInputs inputs = parseInputs(job.entries().get("with"), diagnostics);
             SecretUsage secrets = parseSecrets(job.entries().get("secrets"), diagnostics);
+            Set<CallSite.Limitation> limitations = validateCallJob(job, diagnostics);
             YamlNode source = job.entries().getOrDefault("uses", job);
             calls.add(new CallSite(locator, jobId, destination, inputs.values(), inputs.uncertainNames(), secrets,
-                    outputScanner.referencedOutputs(jobId), outputScanner.uncertain(jobId), source.span()));
+                    outputScanner.referencedOutputs(jobId), outputScanner.uncertain(jobId), limitations, source.span()));
         }
         return List.copyOf(calls);
+    }
+
+    private Set<CallSite.Limitation> validateCallJob(YamlNode.Mapping job, List<ParseDiagnostic> diagnostics) {
+        Set<CallSite.Limitation> limitations = EnumSet.noneOf(CallSite.Limitation.class);
+        for (var field : job.entries().entrySet()) {
+            if (!CALL_JOB_FIELDS.contains(field.getKey())) {
+                error(diagnostics, "UNSUPPORTED_CALL_JOB_FIELD", "Job-level reusable workflow call contains an unsupported field",
+                        field.getValue());
+                limitations.add(CallSite.Limitation.INVALID_JOB_CONFIGURATION);
+            }
+        }
+
+        YamlNode condition = job.entries().get("if");
+        if (condition != null) {
+            limitations.add(CallSite.Limitation.CONDITIONAL_EXECUTION);
+            if (condition instanceof YamlNode.Scalar scalar
+                    && (scalar.kind() == YamlNode.ScalarKind.BOOLEAN
+                    || (scalar.kind() == YamlNode.ScalarKind.STRING && !scalar.text().isBlank()))) {
+                warn(diagnostics, "CONDITIONAL_CALL", "Workflow call execution depends on a condition", condition);
+            } else {
+                error(diagnostics, "INVALID_CALL_CONDITION", "Workflow call condition must be a boolean or expression", condition);
+                limitations.add(CallSite.Limitation.INVALID_JOB_CONFIGURATION);
+            }
+        }
+
+        YamlNode strategy = job.entries().get("strategy");
+        if (strategy instanceof YamlNode.Mapping mapping) {
+            YamlNode matrix = mapping.entries().get("matrix");
+            if (matrix != null) {
+                limitations.add(CallSite.Limitation.MATRIX_EXECUTION);
+                if (matrix instanceof YamlNode.Mapping
+                        || (matrix instanceof YamlNode.Scalar scalar && scalar.kind() == YamlNode.ScalarKind.STRING
+                        && scalar.text().contains("${{") && scalar.text().contains("}}"))) {
+                    warn(diagnostics, "MATRIX_CALL", "Workflow call matrix expansion is outside static analysis", matrix);
+                } else {
+                    error(diagnostics, "INVALID_CALL_MATRIX", "Workflow call matrix must be a mapping or expression", matrix);
+                    limitations.add(CallSite.Limitation.INVALID_JOB_CONFIGURATION);
+                }
+            }
+        } else if (strategy != null) {
+            error(diagnostics, "INVALID_CALL_STRATEGY", "Workflow call strategy must be a mapping", strategy);
+            limitations.add(CallSite.Limitation.INVALID_JOB_CONFIGURATION);
+        }
+
+        YamlNode needs = job.entries().get("needs");
+        if (!WorkflowJobSyntax.dependencies(needs).complete()) {
+            error(diagnostics, "INVALID_CALL_NEEDS", "Workflow call dependencies must be literal job identifiers", needs);
+            limitations.add(CallSite.Limitation.INVALID_JOB_CONFIGURATION);
+        }
+        return limitations;
     }
 
     private SuppliedInputs parseInputs(YamlNode node, List<ParseDiagnostic> diagnostics) {
