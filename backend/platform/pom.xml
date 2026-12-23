@@ -21,7 +21,14 @@
             <artifactId>ripple-domain</artifactId>
         </dependency>
 
-        <!-- Day 1 dependencies only. MongoDB/Testcontainers arrive Day 5, GraphQL Day 6, Security as needed. -->
+        <!-- Workflow YAML uses a dedicated YAML 1.2 parser. -->
+        <dependency>
+            <groupId>org.snakeyaml</groupId>
+            <artifactId>snakeyaml-engine</artifactId>
+            <version>3.2</version>
+        </dependency>
+
+        <!-- MongoDB/Testcontainers arrive Day 5, GraphQL Day 6, Security as needed. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
