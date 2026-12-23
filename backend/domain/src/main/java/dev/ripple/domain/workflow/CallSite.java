@@ -9,7 +9,7 @@ import java.util.Set;
 
 /** A job-level call and the statically recognizable evidence about its usage. */
 public record CallSite(WorkflowLocator caller, String jobId, WorkflowRef destination,
-                       Map<String, InputValue> suppliedInputs, SecretUsage secrets,
+                       Map<String, InputValue> suppliedInputs, boolean uncertainInputNames, SecretUsage secrets,
                        Set<String> referencedOutputs, boolean uncertainOutputReferences,
                        Optional<SourceSpan> sourceSpan) {
     public CallSite {
@@ -22,5 +22,13 @@ public record CallSite(WorkflowLocator caller, String jobId, WorkflowRef destina
         Objects.requireNonNull(secrets, "secrets");
         referencedOutputs = Set.copyOf(referencedOutputs);
         Objects.requireNonNull(sourceSpan, "sourceSpan");
+    }
+
+    public CallSite(WorkflowLocator caller, String jobId, WorkflowRef destination,
+                    Map<String, InputValue> suppliedInputs, SecretUsage secrets,
+                    Set<String> referencedOutputs, boolean uncertainOutputReferences,
+                    Optional<SourceSpan> sourceSpan) {
+        this(caller, jobId, destination, suppliedInputs, false, secrets, referencedOutputs,
+                uncertainOutputReferences, sourceSpan);
     }
 }

@@ -12,28 +12,24 @@ import dev.ripple.domain.workflow.WorkflowLocator;
 import dev.ripple.domain.workflow.WorkflowParser;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
-/** Extracts the declared reusable-workflow interface from GitHub Actions YAML. */
+/** Extracts reusable-workflow contracts and job-level calls from GitHub Actions YAML. */
 @Component
 public final class GitHubWorkflowParser implements WorkflowParser {
     private static final Set<String> CONTRACT_FIELDS = Set.of("inputs", "secrets", "outputs");
     private static final Set<String> INPUT_FIELDS = Set.of("type", "required", "default", "description");
     private static final Set<String> SECRET_FIELDS = Set.of("required", "description");
     private static final Set<String> OUTPUT_FIELDS = Set.of("value", "description");
-    private static final int MAX_NUMERIC_LENGTH = 256;
-
     private final SafeYamlReader yamlReader = new SafeYamlReader();
+    private final WorkflowCallExtractor callExtractor = new WorkflowCallExtractor();
 
     @Override
     public ParsedWorkflow parse(WorkflowLocator locator, String source) {
@@ -49,13 +45,8 @@ public final class GitHubWorkflowParser implements WorkflowParser {
         if (diagnostics.stream().anyMatch(diagnostic -> diagnostic.severity() == ParseDiagnostic.Severity.ERROR)) {
             contract = Optional.empty();
         }
-        // Until caller extraction is implemented, surface incomplete call-site coverage.
-        if (root.entries().get("jobs") instanceof YamlNode.Mapping jobs
-                && jobs.entries().values().stream().anyMatch(job ->
-                job instanceof YamlNode.Mapping definition && definition.entries().containsKey("uses"))) {
-            warn(diagnostics, "CALL_EXTRACTION_PENDING", "Reusable workflow calls have not yet been extracted", jobs);
-        }
-        return new ParsedWorkflow(locator, contract, List.of(), diagnostics);
+        var calls = callExtractor.extract(locator, root, diagnostics);
+        return new ParsedWorkflow(locator, contract, calls, diagnostics);
     }
 
     private Optional<WorkflowContract> extractContract(YamlNode.Mapping root, List<ParseDiagnostic> diagnostics) {
@@ -176,21 +167,13 @@ public final class GitHubWorkflowParser implements WorkflowParser {
             error(diagnostics, "INVALID_INPUT_DEFAULT", "Input default must be a scalar or expression", defaultNode);
             return Optional.of(new InputValue(ValueKind.UNKNOWN, Optional.empty()));
         }
-        InputValue value = switch (scalar.kind()) {
-            case STRING -> {
-                if (scalar.text().contains("${{")) {
-                    warn(diagnostics, "DYNAMIC_INPUT_DEFAULT", "Input default depends on a workflow expression", scalar);
-                    yield new InputValue(ValueKind.EXPRESSION, Optional.empty());
-                }
-                yield literal(ValueKind.STRING, scalar.text());
-            }
-            case BOOLEAN -> literal(ValueKind.BOOLEAN, scalar.text().toLowerCase(Locale.ROOT));
-            case INTEGER, FLOAT -> numericValue(scalar, diagnostics);
-            case NULL -> {
-                warn(diagnostics, "NULL_INPUT_DEFAULT", "Explicit null input default requires review", scalar);
-                yield new InputValue(ValueKind.NULL, Optional.empty());
-            }
-        };
+        InputValue value = YamlInputValues.read(scalar);
+        switch (value.kind()) {
+            case EXPRESSION -> warn(diagnostics, "DYNAMIC_INPUT_DEFAULT", "Input default depends on a workflow expression", scalar);
+            case NULL -> warn(diagnostics, "NULL_INPUT_DEFAULT", "Explicit null input default requires review", scalar);
+            case UNKNOWN -> warn(diagnostics, "UNSUPPORTED_NUMERIC_DEFAULT", "Numeric input default could not be normalized", scalar);
+            default -> { }
+        }
 
         ValueKind expectedKind = switch (type) {
             case STRING -> ValueKind.STRING;
@@ -201,27 +184,6 @@ public final class GitHubWorkflowParser implements WorkflowParser {
             error(diagnostics, "INPUT_DEFAULT_TYPE_MISMATCH", "Input default does not match the declared input type", scalar);
         }
         return Optional.of(value);
-    }
-
-    private InputValue numericValue(YamlNode.Scalar scalar, List<ParseDiagnostic> diagnostics) {
-        String text = scalar.text();
-        if (text.length() <= MAX_NUMERIC_LENGTH) {
-            try {
-                BigDecimal number;
-                if (text.startsWith("0x")) {
-                    number = new BigDecimal(new BigInteger(text.substring(2), 16));
-                } else if (text.startsWith("0o")) {
-                    number = new BigDecimal(new BigInteger(text.substring(2), 8));
-                } else {
-                    number = new BigDecimal(text);
-                }
-                return literal(ValueKind.NUMBER, number.stripTrailingZeros().toString());
-            } catch (NumberFormatException | ArithmeticException exception) {
-                // Nonfinite or excessively large values cannot be normalized reliably.
-            }
-        }
-        warn(diagnostics, "UNSUPPORTED_NUMERIC_DEFAULT", "Numeric input default could not be normalized", scalar);
-        return new InputValue(ValueKind.UNKNOWN, Optional.empty());
     }
 
     private Optional<InputType> inputType(YamlNode.Mapping input, List<ParseDiagnostic> diagnostics) {
@@ -303,10 +265,6 @@ public final class GitHubWorkflowParser implements WorkflowParser {
 
     private static WorkflowContract emptyContract() {
         return new WorkflowContract(Map.of(), Map.of(), Set.of());
-    }
-
-    private static InputValue literal(ValueKind kind, String text) {
-        return new InputValue(kind, Optional.of(text));
     }
 
     private static void error(List<ParseDiagnostic> diagnostics, String code, String message, YamlNode node) {

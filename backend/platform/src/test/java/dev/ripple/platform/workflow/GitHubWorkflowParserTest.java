@@ -282,7 +282,7 @@ class GitHubWorkflowParserTest {
     }
 
     @Test
-    void incompleteCallerCoverageIsExplicit() {
+    void ordinaryWorkflowCanExposeAReusableWorkflowCall() {
         ParsedWorkflow parsed = parser.parse(BASELINE, """
                 on: push
                 jobs:
@@ -290,8 +290,11 @@ class GitHubWorkflowParserTest {
                     uses: demo/platform/.github/workflows/build.yml@v1
                 """);
         assertThat(parsed.contract()).isEmpty();
-        assertThat(parsed.calls()).isEmpty();
-        assertThat(parsed.diagnostics()).extracting(ParseDiagnostic::code).containsExactly("CALL_EXTRACTION_PENDING");
+        assertThat(parsed.calls()).singleElement().satisfies(call -> {
+            assertThat(call.jobId()).isEqualTo("build");
+            assertThat(call.destination().literal()).isEqualTo("demo/platform/.github/workflows/build.yml@v1");
+        });
+        assertThat(parsed.diagnostics()).isEmpty();
     }
 
     private static InputValue literal(ValueKind kind, String value) {
