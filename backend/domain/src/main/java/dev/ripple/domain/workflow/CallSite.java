@@ -1,0 +1,26 @@
+package dev.ripple.domain.workflow;
+
+import dev.ripple.domain.contract.InputValue;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+
+/** A job-level call and the statically recognizable evidence about its usage. */
+public record CallSite(WorkflowLocator caller, String jobId, WorkflowRef destination,
+                       Map<String, InputValue> suppliedInputs, SecretUsage secrets,
+                       Set<String> referencedOutputs, boolean uncertainOutputReferences,
+                       Optional<SourceSpan> sourceSpan) {
+    public CallSite {
+        Objects.requireNonNull(caller, "caller");
+        if (jobId == null || jobId.isBlank()) {
+            throw new IllegalArgumentException("Job ID is required");
+        }
+        Objects.requireNonNull(destination, "destination");
+        suppliedInputs = Map.copyOf(suppliedInputs);
+        Objects.requireNonNull(secrets, "secrets");
+        referencedOutputs = Set.copyOf(referencedOutputs);
+        Objects.requireNonNull(sourceSpan, "sourceSpan");
+    }
+}
