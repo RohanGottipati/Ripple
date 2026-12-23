@@ -1,537 +1,483 @@
-# Relay — architecture and product specification
+# Ripple — architecture and product specification
 
 **Status:** Proposed build specification (v0.1)  
-**Product name:** Relay (chosen project name; check name availability before publishing)  
+**Product:** Ripple — impact analysis for shared CI/CD infrastructure  
 **Author/owner:** Rohan Gottipati  
-**Companion:** [IMPLEMENTATION.md](./IMPLEMENTATION.md)  
-**Target:** A working, independent developer portfolio project over winter break, then an extensible open-source product.
+**Companion:** [IMPLEMENTATION(1).md](<./IMPLEMENTATION(1).md>)  
+**Target:** A credible, self-hosted open-source MVP for winter break, with optional integrations after the core is reliable. Check the availability of the name before public release.
 
 ## 1. Product thesis
 
-Relay is a programmable personal-finance automation sandbox. Users describe a workflow in natural language or construct it visually, preview how it behaves against simulated account activity, and activate it in a synthetic banking environment. An event (such as a paycheque) triggers a deterministic rule engine that checks constraints and records allowed simulated actions. The user can inspect every decision, pause an automation, and replay alternative scenarios.
+Ripple helps platform teams understand whether an update to a reusable GitHub Actions workflow will break the repositories that consume it. Instead of discovering a compatibility issue after a central workflow is released, a maintainer can inspect the downstream dependency graph, compare old and proposed contracts, identify affected call sites, and validate changes before rollout.
 
-**Elevator pitch:** "Build and test conditional money workflows before activating them."
+**Elevator pitch:** "Know what will break before you update a shared CI/CD workflow."
 
-The inspiration is event-driven financial automation, not an unofficial clone of Wealthsimple. Wealthsimple already offers pay automation and recurring transfers, and announced Penny, an AI financial assistant designed around client approval. This project explores the related, narrower technical problem of programmable rules, backtesting and explainable execution. Do not claim that Wealthsimple lacks this capability, uses this specific architecture or sponsors the project. The UI should be original and independently branded.
+Imagine a platform team maintains a build workflow used by 200 application repositories. An update adds a required input, changes a parameter type, or removes an output. Some consumers could remain compatible; some might break when they adopt the new release; others might be affected immediately if their reference follows a moving branch or tag. Ripple makes those distinctions explicit.
 
-### Goals
-- Create a product that has understandable user value beyond a resume.
-- Learn Java, Spring Boot, Spring MVC, Maven, security, transaction management, dependency injection, validation, OOP, design patterns, Kafka, cloud infrastructure and automated testing through real implementation.
-- Demonstrate safe, event-driven systems relevant to Intact SWE, Wealthsimple engineering and agentic AI roles.
-- Provide a compelling 60–90 second demo, reproducible locally without paid services.
+Ripple is not a competitor to GitHub Actions. It is a compatibility analysis layer on top of existing pipelines. It is an original product, not a recreation of an employer's internal tools.
 
-### Non-goals / hard boundaries
-- No real bank connections, real transfers, stock orders, crypto trading, payment integrations, or actual financial advice.
-- No access to Wealthsimple, Intact, proprietary customer data, bank credentials or other confidential systems; no scraping authenticated sites.
-- No tax calculations, investment recommendations, actuarial pricing, predictive advice or fully regulated accounting claims.
-- No production-grade banking, compliance, security or uptime assertions.
-- No LLM arithmetic, external tool execution or direct write access to the ledger.
-- No obligation to use every technology in the first release. Prioritize correctness over infrastructure complexity.
+### Why build it
 
-## 2. Users, scope and acceptance criteria
+- Learn Java, Spring Boot, object-oriented design, Maven, Spring Data MongoDB, REST and GraphQL through meaningful application functionality.
+- Demonstrate dependency traversal, semantic contract comparison, event-driven ingestion, durable jobs, security and automated testing.
+- Create a tool useful to maintainers of shared workflows, rather than a generic engineering metrics dashboard or AI wrapper.
+- Align with public descriptions of Intact's Developer Platform work: Harbour (developer workflow orchestration), Mentor (standardized CI/CD), Agora (engineering practices/community), IT Health (engineering metrics). Public descriptions are inspiration, not evidence of a gap in their products or a claim of internal architectural knowledge.
+- Provide a local, repeatable demo with no GitHub credentials, cloud account, paid AI service or public hosting requirement.
+
+### Non-goals
+
+- No complete GitHub Actions interpreter, replacement CI runner, automatic production deployment, code execution engine, or universal compatibility guarantee.
+- No employer repositories, customer data, internal configurations or credentials. Use personal, explicitly authorized or public repositories and synthetic fixtures.
+- No running arbitrary YAML, executing shell content found in analyzed workflows, or exposing real secrets to tests.
+- Do not infer runtime success from static analysis. Unknown or unsupported behaviour must be visible.
+- No automatic changes to repositories, branch protection, merges or mutable tags in the MVP.
+- No mandatory Kafka, RabbitMQ, Kubernetes, Redis, cloud deployment or LLM.
+- No claim that Ripple is uniquely innovative or validated as a business. Comparable CI/CD platforms and workflow validation practices exist.
+
+## 2. Users, releases and acceptance criteria
 
 ### Personas
-- Primary: a prospective user who wants to coordinate recurring deposits, spending commitments and savings transfers using explicit rules.
-- Secondary: a developer evaluating the engine, code and API for event processing, transaction correctness and testability.
+
+- **Platform engineer:** maintains reusable CI workflows, wants to understand impact before shipping.
+- **Application maintainer:** wants to identify which changes are required before upgrading a workflow.
+- **Open-source maintainer:** wants to assess downstream callers in the repositories accessible to them.
+- **Engineering lead:** wants an explainable report with coverage and limitations, not an unsupported risk score.
 
 ### Release scope
 
 | ID | Priority | Capability | Acceptance criteria |
 |---|---|---|---|
-| F01 | P0 | Synthetic sandbox | Demo account plus chequing/savings ledger; reset and seed locally; no real financial data. |
-| F02 | P0 | Scheduled obligations | Create, update and cancel a bill; represent currency, amount, due date and status. |
-| F03 | P0 | Workflow builder | Select source, target, trigger, protected balance, bill horizon, amount strategy and optional maximum. Reject invalid rules. |
-| F04 | P0 | Simulator | Run a version of a rule against chronological synthetic deposit and bill events in an isolated in-memory ledger; display before/after balances and decision reasons; write no live ledger entries. |
-| F05 | P0 | Activation and controls | Draft, preview, publish immutable rule version, activate or pause; exactly one active workflow per source account initially. |
-| F06 | P0 | Event-driven execution | A posted simulated payroll event triggers rule evaluation through Kafka; at-least-once delivery cannot create duplicate transfers. |
-| F07 | P0 | Audit and history | Show trigger, workflow version, decision inputs, reason code, action, timestamps and linked ledger transaction. |
-| F08 | P0 | Safety | Cross-tenant access rejected, permitted account selection only, no overdraft on customer accounts, integer cents, explicit approval before activation. |
-| F09 | P1 | Agentic workflow drafting | Natural language → schema-validated draft; agent can request a read-only simulation; user reviews and explicitly saves/activates. |
-| F10 | P1 | Async simulations and explanations | RabbitMQ-dispatched jobs; retained status, retry, deduplication, failure queue, inspectable results. |
-| F11 | P1 | Deployment and reproducibility | Docker Compose, CI, documented AWS deployment, logs/metrics and a seeded demonstration. |
-| F12 | P1 | Compare scenarios | Run two workflow versions on one identical event batch and compare outcomes. |
-| F13 | P2 | CSV imports | Explicit opt-in; parse synthetic or user-provided transaction exports into *simulation only*; never interpret imported history as a new live event. |
-| F14 | P2 | Broader triggers and actions | Additional bill events, notifications, scheduled actions; loop safeguards and conflict handling before enabling multiple active workflows. |
-| F15 | P2 | Kubernetes and scale | Local kind deployment, workers scale independently; EKS only if time and budget allow. |
+| F01 | P0 | Fixture mode + local setup | Docker Compose starts API, UI and MongoDB; sample data can be loaded with no account or keys. |
+| F02 | P0 | Workflow parser | Parse reusable workflow declarations and job-level calls; record paths, refs, inputs, explicit secrets, output references and diagnostics. No execution. |
+| F03 | P0 | Snapshot + dependency graph | Index immutable revisions; distinguish discovered, inaccessible, missing and unsupported nodes; resolve nested calls where possible; traverse reverse dependency edges with cycle and depth protection. |
+| F04 | P0 | Contract diff | Compare baseline and candidate declarations; detect required/new inputs, removed inputs, changed types, required secrets and removed outputs; flag uncertain behavioural changes. |
+| F05 | P0 | Consumer impact | Evaluate each directly affected call against baseline and candidate; propagate transitive exposure without inventing transitive contract failures. Explain findings with source evidence and paths. |
+| F06 | P0 | GitHub discovery | A read-only GitHub App or explicitly scoped local integration can import selected repositories, baseline and candidate commits. Fixture mode remains functional without integration. |
+| F07 | P0 | Reports | Persist analysis inputs, version IDs, coverage, reasons, and results; show impact summary, graph, call-site detail and baseline/candidate contract diff; export Markdown/JSON. |
+| F08 | P0 | Quality and security | Unit tests, real MongoDB integration tests, parser limits, isolated fixtures, scoped storage, credentials excluded from repository/logs, deterministic reports. |
+| F09 | P1 | Webhook-triggered analysis | Verify signature, deduplicate delivery, queue durable job, support retries; analyze PR updates using exact SHA pair. Manual sync remains available locally. |
+| F10 | P1 | GitHub reporting | Opt-in check/report on authorized demo PRs, with minimal additional permissions; never write to unrelated repositories or merge. |
+| F11 | P1 | Compatibility test matrix | Run an explicitly approved, controlled fixture matrix against baseline/candidate; report completed, failed, skipped and infrastructure-error results separately. |
+| F12 | P1 | AI explanation | Optional model summarizes sanitized evidence and suggests a reviewed migration; no tool that can merge, execute or mutate code. |
+| F13 | P2 | Assisted upgrade rollout | Preview changes, approval and opt-in draft upgrade PRs for selected pinned callers; never auto-merge. |
+| F14 | P2 | Additional ecosystems | Extend typed adapters to composite actions, other CI systems, or broader contracts after validating core use case. |
+| F15 | P2 | AWS experiment | Optional, temporary deployment or S3 artifact export in a personal development account; turn off resources afterwards. Not a shipping requirement. |
 
-P0 is the first usable vertical slice. P1 is the intended portfolio release. P2 is stretch. The core remains valuable if AI/cloud extras take longer.
+### Definition of done (P0)
 
-### Definition of done for P0
-1. Fresh local setup and demo seed documented; UI/API reachable.
-2. Create an automation; preview it; activate it deliberately.
-3. Deposit 200,000 CAD cents into a zero-balance chequing account with 80,000 cents of upcoming obligations and a 50,000-cent floor.
-4. Engine transfers 70,000 cents to savings; chequing retains 130,000 cents (including the projected bill reserve).
-5. Duplicate delivery of that same event produces no second transfer.
-6. A deposit that cannot cover protected funds produces a zero transfer and an auditable skip.
-7. Unit, persistence, integration and end-to-end tests pass.
-8. No real tokens, customer data or money integrations in code or demo.
+1. From a fresh clone, run a documented local setup without a GitHub token or AWS account.
+2. Load an illustrative organization with 8 repositories and a shared build workflow. Discover direct and indirect consumers and pin all fixture revisions.
+3. Compare a baseline workflow declaring optional `java-version` and optional `legacy-mode` with a candidate requiring `java-version`, removing `legacy-mode` and removing an output.
+4. Identify each actual affected call site: missing required input, supplied removed input, and reference to removed output. A caller supplying the correct input passes those supported checks.
+5. Navigate at least one multi-hop exposure path. If the intermediate workflow's own contract is unchanged, do not label downstream repositories as definitively broken solely because of that path.
+6. Distinguish moving references from immutable SHA references and planned updates; don't assert that a pinned caller breaks immediately.
+7. Mark unresolved reference or expression-dependent evidence as indeterminate; report coverage and limitations.
+8. Read from a small opt-in personal GitHub demo organization or repositories, or document the precise integration blocker if credentials are unavailable. No employer access.
+9. Repeat the identical analysis and verify the normalized report is stable. Persist and retrieve it in MongoDB.
+10. Run tests, export a report, and record the 60–90 second demo. Publish honest setup instructions and limitations.
 
-## 3. Functional semantics and UX
+Timebox: target a working P0 before the anticipated January 5 application window. P1 and P2 are incremental, not mandatory features for that date.
 
-### Example rule
+## 3. Product experience
 
-> When a payroll deposit posts to my simulated chequing account, preserve enough for unpaid bills due in the next 30 calendar days and a CAD 500 cash floor. Move the remaining eligible amount to my savings account, unless the amount is zero.
+### Main journey
 
-These amounts are example user settings, not financial recommendations.
+1. Open Ripple locally, select **Demo workspace** or configure a personal GitHub installation.
+2. Import the selected repository set. View an inventory showing workflow paths, references and snapshot age.
+3. Select a reusable workflow, a baseline commit and proposed candidate commit (or load the seeded example).
+4. Ripple builds a report containing changed contract fields, affected direct call sites, transitive dependents, unresolved references and a rollout-exposure category.
+5. Select a finding to inspect the exact consumer file, job ID, expected/actual type or missing input, dependency path and suggested review.
+6. Export a Markdown or JSON report. In P1, optionally publish a check on a demo PR or request a test for a controlled fixture.
+7. In a future release, compare migration plans and generate reviewed upgrade PRs.
 
-### User journey
-1. Sign in to the synthetic sandbox; open an account dashboard.
-2. Populate a fake bill schedule and review account balances.
-3. Open Workflows → New. Use a form or ask an agent to draft parameters.
-4. Review the rule: event, account, obligations horizon, floor, destination, amount mode, cap.
-5. Preview with a synthetic dataset and opening balances. Inspect the timeline and projected decision inputs.
-6. Save a draft and publish a version. Review preview; explicitly activate that version.
-7. Use the simulation controls to inject a **new synthetic deposit** into the sandbox.
-8. Observe execution status; inspect the audit panel and ledger entries.
-9. Inject the same source event twice to show idempotency.
-10. Pause the rule; demonstrate that subsequent events do not execute transfers.
+### Worked example
 
-### Original dashboard screens
-- **Overview:** balances, next obligations, active workflow, recent synthetic events.
-- **Workflows:** editable forms, draft versions, validation errors, active/paused state, rule description.
-- **Simulation:** event timeline, starting state, before/after balances, alternatives and reasons.
-- **Activity:** filter by event type, decision outcome, date, version; detailed ledger and trace.
-- **Settings:** reset demo (development/demo only), privacy/data deletion, disclosure.
+Baseline central workflow at commit A:
 
-Use a persistent banner: "Simulation only — no real financial transactions." Design chart data as hypothetical. Indicate pending jobs correctly. Clear empty/error/loading states. Never label a rule "safe" or "guaranteed"; show what checks actually passed.
-
-## 4. Architecture strategy
-
-Start as a **modular Spring Boot application**, not six independent services. Separate modules by business responsibility with tested boundaries. Use a worker process from the same Maven project for event consumers/jobs. This avoids unnecessary cross-service network failures and allows the two processes to scale independently later. Introduce a Python AI worker only after the Java workflow engine is correct.
-
-```mermaid
-flowchart TB
-    U[React / TypeScript UI] -->|HTTPS same-origin REST| API[Spring Boot API]
-    API --> PG[(PostgreSQL authoritative store)]
-    API -->|persist job and outbox| PG
-    PG --> O[Outbox relay]
-    O -->|domain events| K[Kafka]
-    K --> E[Spring Boot execution worker]
-    E -->|transaction + lock| PG
-    O -->|simulation and AI commands| R[RabbitMQ]
-    R --> S[Java simulation worker]
-    S --> PG
-    S --> M[(MongoDB non-authoritative artifacts)]
-    E --> C[(Redis optional cache)]
-    S --> C
-    R --> A[Python agent worker]
-    A -->|read-only tools| API
-    A --> B[AWS Bedrock]
-    A -->|validated draft job result| API
-    S -. optional exports .-> S3[(S3 private bucket)]
-    API --> U
+```yaml
+name: Build
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        type: string
+        required: false
+        default: '17'
+      legacy-mode:
+        type: boolean
+        required: false
+        default: false
+    outputs:
+      report-id:
+        value: ${{ jobs.build.outputs.report-id }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      report-id: ${{ steps.report.outputs.id }}
+    steps:
+      - id: report
+        run: echo "id=demo" >> "$GITHUB_OUTPUT"
 ```
 
-- The API never publishes an event before the database transaction that created it commits.
-- PostgreSQL owns financial state, workflow definitions, job state, execution outcomes and the transactional outbox. MongoDB and Redis are not sources of truth.
-- Kafka = ordered domain event stream; RabbitMQ = distributed work queue for targeted, potentially long-running simulation/agent requests. They serve different purposes. It is defensible to ship P0 without RabbitMQ, MongoDB or Redis, then add them for P1.
-- Deploy Java API and worker using different profiles/configurations. A modular worker may host both Kafka and RabbitMQ listeners initially. Python gets one restricted command queue and internal API access only.
-- Single local development instance of each broker is acceptable. This is not configured for high availability or production banking.
+Candidate at commit B:
 
-### Stack and decisions
+```yaml
+name: Build
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        type: string
+        required: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "demo only"
+```
 
-| Layer | Choice | Why / alternative |
+A caller with a job using `example-org/platform/.github/workflows/build.yml@v1` and no `with.java-version` would lack the newly required input when evaluated against B. A second caller already passes the input as a string but still passes `legacy-mode`: its extra input is no longer declared. A third caller supplies the correct supported input and uses no removed output, so supported static checks pass. A caller pinned to A is not affected until its reference is deliberately changed.
+
+The report must differentiate these outcomes from runtime behaviour that static analysis cannot certify.
+
+### Screens
+
+- **Workspace:** fixture/import controls, repository coverage, sync history, last observed snapshot.
+- **Dependency explorer:** selected call graph, reverse consumers, version/ref badges and unresolved edges; filters for direct/transitive and scope.
+- **Analyze:** exact baseline/candidate selection, target ref rollout scenario, job status and expected coverage.
+- **Impact report:** status counts, contract changes, per-call findings, direct/transitive paths, rollout exposure, excluded/unresolved nodes and report export.
+- **Compatibility runs (P1):** paired run outcomes, links to test jobs and sanitized artifacts.
+- **Settings:** GitHub installation status, permissions, fixture reset, local data removal; no display of any secrets.
+
+Use an original, accessible frontend. Results have evidence and severity, not decorative metrics. Empty states explain missing permissions, unavailable refs and unsupported syntax. Label fixtures as illustrative, never as real company data.
+
+## 4. System architecture and stack
+
+Start with **one modular Spring Boot application**, an embedded bounded job worker in the same app, MongoDB, and a React UI. Separate domain logic from external adapters so tests can run without Spring or GitHub. No unnecessary networked microservices.
+
+```mermaid
+flowchart TD
+  UI[React + TypeScript] -->|REST commands / GraphQL queries| API[Spring Boot platform]
+  API --> DB[(MongoDB)]
+  API --> JOB[Durable bounded jobs]
+  JOB --> SRC[Repository source adapter]
+  SRC --> FIX[Local fixtures]
+  SRC --> GH[GitHub API: read-only]
+  JOB --> CORE[Pure Java parser + graph + analyzer]
+  CORE --> JOB
+  JOB --> DB
+  GH -. optional P1 signed webhooks .-> API
+  JOB -. P1 controlled test adapter .-> CI[GitHub Actions demo harness]
+  JOB -. P2 optional artifact export .-> S3[AWS S3]
+```
+
+| Layer | Choice | Rationale |
 |---|---|---|
-| Java | Java 21 LTS, Spring Boot 3.5.x compatible maintained patch selected at bootstrap | Strong match to Intact; pin tested versions. |
-| Build | Maven Wrapper multi-module project | Repeatable dependency and build lifecycle; Spring dependency management. |
-| Web/API | Spring MVC, Jackson, Jakarta Validation, Spring Security | REST controllers, explicit DTOs, input and ownership validation. |
-| Persistence | PostgreSQL 17 or another supported pinned major, Flyway, Spring Data JPA + explicit SQL for locks | ACID transactions/referential constraints; avoid implicit schema updates. |
-| Event stream | Apache Kafka (local single-node KRaft), Spring Kafka | Consume and replay domain events, partition by sandbox. |
-| Jobs | RabbitMQ, Spring AMQP | Explicit command processing, ack/retry/DLQ; Python client for AI queue. |
-| Artifacts | MongoDB, Spring Data MongoDB | Flexible timeline and report documents; non-authoritative, reconstructible artifacts. |
-| Cache | Redis, Spring Data Redis | Read-only run summaries/progress, optional dedup optimization; no balance or authorization authority. |
-| AI | Python 3.12 or supported pinned release, boto3 Bedrock Runtime Converse, Pydantic | Model proposes typed rules, tools retrieve state and request simulations. |
-| UI | React + TypeScript + Vite; native form controls; accessible charts | Original responsive UI; form-based builder rather than complex drag/drop first. |
-| Infrastructure | Docker/Compose, AWS EC2 + ECR + IAM + S3 + CloudWatch; Kubernetes locally | Low-complexity real deployment, optionally EKS later. |
-| Testing | JUnit 5, Mockito, Testcontainers, MockMvc, Playwright, pytest | Unit + integration + broker failure + e2e. |
-| CI | GitHub Actions | Build/test, scanner, image publish for manually approved deploy. |
+| Language | Java LTS, initially Java 21; pin compatible maintained versions | Primary learning goal; records, enums, collections, generics and concurrency. |
+| Framework | Spring Boot, MVC, Validation, Security, Actuator | Controllers, DI, configuration, input validation, health. |
+| Build | Maven Wrapper | Repeatable Java dependency and build lifecycle. |
+| Domain | Pure Java + safe YAML parser (e.g. SnakeYAML Engine configured for constrained YAML) | Unit-testable typed workflows, graph and compatibility rules. |
+| Database | MongoDB + Spring Data MongoDB | Document-shaped contracts, immutable graph snapshots, embedded evidence and report metadata; no relational schema needed initially. |
+| API | REST for commands, imports and export; Spring for GraphQL for read-only exploration | Clear state changes; graph/tree queries exercise schema/resolver design. |
+| GitHub | REST API + GitHub App; local fixture adapter | Installation-scoped discovery, content, refs and PR data. |
+| UI | React, TypeScript, Vite, minimal graph library | Original inspector and accessible frontend; prioritize clarity. |
+| Testing | JUnit 5, Mockito, Testcontainers MongoDB, MockMvc, GraphQL tests, Playwright | Real storage, endpoint contracts, deterministic graph/diff and integration failure paths. |
+| Runtime | Docker Compose | API, MongoDB, web; localhost only, persistent local volume. |
+| CI | GitHub Actions | Reproducible build and tests; optional controlled compatibility harness in demo repo. |
+| AWS (optional) | S3 artifact export or temporary ECS/Fargate + ECR + CloudWatch with a supported MongoDB deployment | Optional hands-on learning, not public hosting or required infrastructure. |
+| AI (optional) | Local mock first; later a provider adapter with structured results | Explain existing evidence; no dependency for correctness. |
 
-Do not assume all tools are current at a particular patch version. On day one check Java/Spring compatibility, image tags, security advisories and licensing; pin exact dependency versions, image tags/digests, Maven wrapper and lockfiles. No floating production `latest` tags. Use Spring BOM to align supported Java libraries; deliberately choose a stable set rather than upgrading midway.
+Pin exact dependency, plugin and image versions after checking compatibility and supported releases at bootstrap; do not guess the employer's deployed versions. Keep the project modular; do not add a broker unless job volume warrants it.
 
-### Intact/Wealthsimple learning mapping
-- Java, Spring Boot/MVC, Maven, REST: core domain, controllers, service layer, SDK clients, tests.
-- AWS: IAM least privilege, network boundaries, ECR, deploy, S3 exports, logs and Bedrock.
-- Kafka and RabbitMQ: different delivery semantics and recovery patterns, verify idempotent handling.
-- MongoDB/Redis: flexible result documents/caches, not duplicate transactional databases.
-- Kubernetes: local deployment, readiness, workers, resource requests and secrets (stretch).
-- Spring Cloud: optional gateway/config extension if independently deployed services justify it (P2); not mandatory for the one-API architecture.
-- Kotlin and Oracle are not required to learn in the same project: Java and PostgreSQL/MongoDB cover core practical skills. Guidewire-specific experience is outside scope.
-- React, Python, Docker, GitHub Actions, microservices concepts leverage existing experience while preserving time for Java depth.
+### Skills demonstrated for Intact
 
-## 5. Domain model, rule DSL and invariants
+- Java + Spring Boot: typed contracts, constructor injection, validation, services, repositories, exception mapping.
+- GitHub: installation auth, selected repository scope, exact commit resolution, pagination, rate and retry handling, CI.
+- GraphQL: scoped graph queries, pagination, explicit schema and efficient batch resolution.
+- MongoDB: document modeling and query indexes, compare-and-set jobs; durable immutable results.
+- REST services: command endpoints, asynchronous processing, error semantics and export.
+- AWS: optional real S3 or temporary deployment experiment with a teardown checklist.
+- CI/CD: pipeline contracts, compatibility validation and practice adoption. Not an unofficial clone of Harbour, Mentor or Agora.
 
-### Entity relationships and money
-A user owns zero or more isolated sandboxes; each sandbox has accounts, obligations, synthetic events, workflows and simulation jobs. All IDs are UUIDs. All rows are scoped to sandbox, with an owner check before access. Use explicit application checks plus composite foreign keys where practical to prevent cross-sandbox references.
+## 5. Domain model and graph semantics
 
-- Currency: CAD only in v1.
-- Monetary values: signed 64-bit integer cents where storage or arithmetic needs signed values, with explicit checked addition/subtraction; APIs accept integer cents only, bounded to 1 trillion cents per user account and per input. Validate bill totals and arithmetic overflow. No double/float. Display formatted CAD in frontend. For percentage support later use BigDecimal with documented rounding.
-- User accounts: CHEQUING and SAVINGS; user-facing balance cannot be negative. Internal CLEARING account may be negative solely for balancing synthetic external movements; never selectable as a rule source or destination.
-- Balance representation: signed movement entries whose sum per posted transaction is zero, a simplified movement ledger, not a complete GAAP chart of accounts. Account balance is the sum of entries, materialized transactionally for reads and validated by reconciliation tests.
-- Transfer writes two entries of equal absolute value and opposing signs. Deposit gives user account +amount and internal clearing -amount; bill payment reverses this. Never edit posted ledger entries; compensating entries only (P2 reversal flow).
-- All writes to a sandbox lock its sandbox row in PostgreSQL before reading/modifying financial state. This coarse per-sandbox serialization is deliberate for correctness at low scale. Optimized ordered account-level locks are future work.
-- A sandbox-local clock for demos is created at seed. All writes use effective time from that controlled clock. Advance time explicitly and monotonically. Store UTC Instants and an IANA zone (America/Toronto default), with LocalDate for bill due dates. Operational timestamps come from a real UTC Clock. Inject Clock/TimeProvider for tests. Simulator advances its own virtual clock.
-- Reserve is not a separate balance or real protected funds: it is the sum of pending unpaid bills due from today through today + horizon days inclusive, in the sandbox zone. If a bill is overdue, include it until paid or cancelled. A skipped simulated payment remains unpaid.
-- All amounts, account states, rule versions and dates used for a decision go into its audit record.
-- A workflow acts on source account's entire current eligible balance (not just the deposit) per the rule's explicit remainder mode. UI must say this. Source and target may belong to the same sandbox only and cannot be identical.
+### Identities and immutable inputs
 
-### Rule definition (canonical JSON, schema v1)
-```json
-{
-  "schemaVersion": 1,
-  "name": "Payday sweep",
-  "trigger": {"type": "PAYROLL_DEPOSIT_POSTED"},
-  "conditions": {
-    "sourceAccountId": "00000000-0000-4000-8000-000000000001",
-    "billHorizonDays": 30,
-    "minimumBalanceCents": 50000
-  },
-  "action": {
-    "type": "TRANSFER_REMAINDER",
-    "targetAccountId": "00000000-0000-4000-8000-000000000002",
-    "maximumTransferCents": null
-  }
-}
-```
+- `WorkspaceId`: UUID; demo or installation workspace.
+- `RepoIdentity`: provider + stable repository ID; canonical owner/name for display. Only import selected repositories.
+- `WorkflowLocator`: repository ID, normalized path under `.github/workflows/`, exact commit SHA.
+- `WorkflowDefinition`: immutable normalized declaration, source hash, parser version, diagnostics.
+- `WorkflowRef`: declared literal `uses` string, ref kind (SAME_COMMIT, SHA, REF_LITERAL, UNRESOLVED), resolved locator or unresolved reason. A symbolic ref's resolution is a point-in-time observation, not a guarantee.
+- `CallSite`: caller locator + job ID, destination reference, supplied input/secret names and typed values, source location; preserve raw source spans but never secret values.
+- `CallEdge`: caller -> callee, one per call site; multiple edges may point to same workflow.
+- `GraphSnapshot`: immutable observed workflow definitions and edges, selected repo scope, resolver timestamp/version, coverage diagnostics.
+- `AnalysisRequest`: snapshot ID, selected workflow baseline/candidate exact locators, scenario (EXPOSURE_ONLY or PROPOSED_UPGRADE), explicit list of consumer edges eligible for proposed upgrade, analyzer version.
+- `Finding`: deterministic category, severity, baseline/candidate evidence, call-site identifier, source location, message, supported status, migration hint.
+- `ImpactReport`: immutable analysis key, coverage counters, contract deltas, call outcomes, transitive paths, exposure classification, diagnostic/limitations and timestamps.
+- `Job`: bounded import/analyze/export/optional test operations, immutable request identity, state, attempts, lease expiration and error category.
 
-Validation: name length 1–80; exactly schemaVersion 1 and allowlisted fields/types; trigger payroll only; horizon 0–90; floor and cap integer 0..1e12; cap null means no separate cap; target/source validated against sandbox accounts every publish and execute. Source CHEQUING, destination SAVINGS in v1. Unknown/null required values, extra fields, unsupported actions or unsafe expressions cause rejection. No executable evaluation, scripts, arbitrary URLs, code generation or model-defined arithmetic.
+### Parse scope
 
-### Lifecycle
-- DRAFT → PUBLISHED immutable version → ACTIVE (after appropriate preview) → PAUSED.
-- Workflow header stores active version/ref and state; versions stored immutable. A saved edit is a new draft, never mutates active version. A new version is separately simulated, published and activated. Pause removes active eligibility; explicit resume follows version validation and preview policy.
-- One active workflow per source sandbox/account is enforced in database by a partial unique index. Other rules competing for funds are extension work.
-- Activation requires successful simulation of exact immutable draft/version hash and explicit user action. Changing the draft or rule parameters invalidates the required preview. Activation stores approval timestamp and effective sandbox event sequence. No retroactive execution of prior events.
-- User may choose pause before a pending event is processed; worker checks active state under lock. If the transfer already committed, pausing does not undo it.
-- If an event was recorded before specific version activation, or a later event supersedes it, refresh state instead of executing a stale effect: see event sequence handling in §7.
+Use GitHub's documented reusable workflow contract as the reference:
 
-### Deterministic engine formula
-```text
-B = current source balance in cents after deposit is posted
-R = sum of due unpaid bill amounts for the source (including overdue)
-F = configured minimum source balance
-C = optional per-trigger transfer cap
+- Workflow declaration: top-level `on.workflow_call`, input definitions, secret declarations, output definitions.
+- Job-level workflow calls: `jobs.<job_id>.uses`, `with`, named `secrets` or `inherit`. Do not mistake step-level action calls for reusable workflows.
+- Same-repo `./.github/workflows/file.yml` resolves from the caller's commit. Remote `owner/repo/.github/workflows/file.yml@ref` resolves via the source adapter to an exact SHA with documented ref precedence.
+- Normalize YAML using appropriate schema so GitHub's `on` key is not coerced into a boolean; do not silently enable arbitrary object constructors. Reject duplicate keys, malformed documents and oversized files; limit YAML depth/aliases/tokens.
+- Only supported literal shapes are evaluated statically. Context expressions (e.g. `${{ matrix.java }}`), inherited secrets, conditional execution and complex output references can be unknown. Never evaluate expressions, shell commands or arbitrary YAML tags.
+- Recognize simple string references to `needs.<job>.outputs.<output>` when they clearly point to the identified call; expression parsing has declared limits. For complex references mark evidence indeterminate.
+- Track absent vs explicitly supplied values (including null); retain scalar kind rather than auto-coercing. Unknown or invalid combinations receive a diagnostic.
 
-eligible = max(0, B - R - F)
-transfer = min(eligible, C) if C is set else eligible
+### Graph construction and traversal
 
-if wrong trigger, wrong account, inactive/superseded version: SKIP with reason
-if transfer == 0: SKIP with reason
-otherwise: TRANSFER(transfer), source subtract, target add
-```
-Re-evaluate under lock immediately before posting. Validate destination bound. If constraints or arithmetic fail, no transfer, auditable failure. This guarantees the floor/reserve on **this automation's own movement**, not against unrelated later user actions. It cannot guarantee obligations get paid.
+1. Enumerate selected repos and pin the scanned ref to an immutable commit.
+2. List supported workflow files at that commit, retrieve exact contents within budget, parse using safe adapter.
+3. Add a node per immutable workflow version and an edge for each reusable-workflow call.
+4. Resolve reachable remote references only within explicitly allowed scope; an inaccessible or out-of-scope target stays an unresolved placeholder, never disappears. Cache resolutions per import, with resolved SHA and observation time.
+5. Track visited IDs (repo/path/SHA) while expanding graph. Enforce max depth, max nodes, edge count and overall scan time. Retain cycles as diagnostics; avoid infinite traversal.
+6. Traverse reverse edges from the baseline workflow to discover direct callers and transitive dependents. Deduplicate workflow paths and aggregate per repository; preserve shortest evidence path and counts, not exponentially many paths.
+7. Only add callers to the known graph based on discovered evidence. Inaccessible repositories and references are counted separately. No organization-wide completeness claims unless the import demonstrably covers that declared scope.
 
-### Code interfaces (illustrative)
+Graph semantics: a nested caller with its own unchanged interface can be **transitively exposed**, not necessarily statically incompatible. If the intermediate consumer is proven incompatible, reference that upstream finding and mark the downstream as exposed to that failure; don't infer a missing input at the downstream call.
+
+### Ref exposure scenarios
+
+| Reference | Interpretation |
+|---|---|
+| SHA pinned to A | Remains on A; candidate B can break a proposed upgrade, not the current pinned invocation. |
+| Same-commit local reference | Analyze candidate revision within the same repository when that caller is included in the corresponding snapshot; do not substitute unrelated commits. |
+| Tag or branch resolving to A | If the selected rollout moves that ref to B, it may be exposed. Tags remain mutable unless enforced otherwise; current snapshot still resolves to A. |
+| Tag/branch resolving elsewhere | Not evaluated as an A→B consumer; optionally evaluate that version separately. |
+| Unknown/inaccessible | UNKNOWN coverage; do not label compatible or affected by assumption. |
+
+Report static candidate compatibility independently of release exposure. A candidate can be incompatible with a pinned consumer without an immediate production break.
+
+## 6. Contract diff and consumer analyzer
+
+### Normalized contracts
+
 ```java
-public interface RuleEvaluator {
-    Decision evaluate(RuleDefinition rule, TriggerEvent event, EvaluationContext context);
+enum ValueKind { STRING, NUMBER, BOOLEAN, EXPRESSION, UNKNOWN }
+record InputSpec(String name, ValueKind type, boolean required,
+                 Optional<String> normalizedDefault) {}
+record SecretSpec(String name, boolean required) {}
+record WorkflowContract(Map<String, InputSpec> inputs,
+                        Map<String, SecretSpec> secrets,
+                        Set<String> outputs) {}
+interface ContractDiffer {
+    List<ContractChange> diff(WorkflowContract baseline, WorkflowContract candidate);
 }
-public interface SimulationEngine {
-    SimulationResult simulate(SimulationInput input);
-}
-public interface LedgerService {
-    PostedTransaction postDeposit(DepositCommand command);
-    PostedTransaction postTransfer(TransferCommand command);
-}
-public interface EventPublisher {
-    void stage(DomainEvent event);
+interface CompatibilityAnalyzer {
+    CallAnalysis compare(CallSite call, WorkflowContract baseline, WorkflowContract candidate);
 }
 ```
-Prefer Java records for immutable DTOs/value objects; enums or sealed types for trigger/action/result, encapsulated domain logic. Pure evaluator returns typed decision, not persistence or broker effects. Strategy for amount calculation; factory/registry for allowed action types; repository for storage; outbox adapter; use constructor injection. Avoid pattern inflation. Date/Clock and IDs injected where deterministic tests require them.
 
-## 6. Persistence schema (logical; implement via Flyway)
+Types above are illustrative. Preserve the difference between absent and present defaults and do not serialize secret values.
 
-All tables include appropriate created/updated timestamps, UUID PKs unless composite noted, and tenant/sandbox indexes. Never use ORM auto-DDL in deployment. Use CHECK constraints and unique keys. Migration scripts define exact SQL; below is the contract.
+### Supported rule matrix
 
-| Table | Core columns / constraints |
-|---|---|
-| app_user | id, email unique, password_hash (local demo login only), role; hash using supported adaptive Spring encoder. |
-| sandbox | id, owner_id FK, name, timezone, effective_now, last_event_seq bigint default 0, pending_payroll_event_id nullable, demo_flag; index owner_id. |
-| account | id, sandbox_id, kind, label, currency=CAD, balance_cents bigint; unique(sandbox_id,id); nonnegative customer balance + bounded magnitude; one clearing account per sandbox. |
-| ledger_tx | id, sandbox_id, kind, external_event_id nullable, execution_id nullable, posted_at, effective_at, idempotency_key unique scoped; metadata JSONB (non-sensitive). |
-| ledger_entry | id, sandbox_id, ledger_tx_id FK, account_id FK, delta_cents bigint != 0; index(sandbox_id,account_id,effective_at); exactly two balanced entries enforced by service posting in one DB transaction + tested reconciliation (optionally deferred constraint trigger later). |
-| obligation | id, sandbox_id, source_account_id, label, amount_cents>0, due_date, state PENDING/PAID/CANCELLED, payment_tx_id nullable; indexes source/state/due_date. |
-| workflow | id, sandbox_id, source_account_id, state DRAFT/ACTIVE/PAUSED, active_version_id nullable, active_from_seq nullable; partial unique(sandbox_id,source_account_id) where ACTIVE. |
-| workflow_version | id, sandbox_id, workflow_id, version_no, status DRAFT/PUBLISHED, rule_json JSONB, rule_hash, approved_preview_job_id nullable, created_at, published_at; unique(workflow_id,version_no); immutable after PUBLISHED. |
-| synthetic_event | id, sandbox_id, source_event_id, seq, type, payload JSONB, payload_hash, selected_workflow_version_id nullable, processing_state PENDING/COMPLETE/FAILED, recorded_at, effective_at; unique(sandbox_id,source_event_id), unique(sandbox_id,seq); validate exact canonical payload hash upon duplicate. |
-| event_inbox | consumer_name, event_id, processed_at, status; PK(consumer_name,event_id). |
-| workflow_execution | id, sandbox_id, workflow_version_id, trigger_event_id, status, reason_code, decision_json, ledger_tx_id nullable, evaluated_at; unique(sandbox_id,workflow_version_id,trigger_event_id). |
-| outbox | id, sandbox_id, destination enum KAFKA/RABBIT, route, event_key, payload JSONB, created_at, attempts, next_attempt_at, published_at, lease_until; index pending. |
-| async_job | id, sandbox_id, kind SIMULATE/AGENT_DRAFT, request_hash, immutable_input JSONB, status QUEUED/RUNNING/SUCCEEDED/FAILED, attempt, lease_until, error_code, result_json (bounded summary), artifact_id nullable, created_at/finished_at; unique scoped idempotency key or request ID. |
-| idempotency_record | sandbox_id, scope, key, request_hash, result_ref, created_at; unique(sandbox_id,scope,key). |
+| Change | Direct consumer evaluation | Outcome |
+|---|---|---|
+| Add optional input | No required call-site change | Compatible for this rule; record change. |
+| Add required input | Missing supplied key | Candidate invalid if baseline valid. |
+| Optional becomes required | Missing supplied key | Candidate invalid if baseline valid; do not assume a default makes omission valid. |
+| Remove input | Caller supplies removed key | Candidate invalid for supported explicit usage. |
+| Change input type | Compare supplied literal kind to candidate spec | Incompatible if mismatch; expression/unknown -> indeterminate. |
+| Remove output | Clear evidence downstream within caller references output | Candidate missing expected output; mark breaking contract usage, not an asserted runner result. Unknown reference -> review. |
+| Add required explicit secret | Name absent in explicit named mapping | Candidate invalid if baseline allowed; inherit/dynamic/unknown -> review. |
+| Remove declared secret | Caller explicitly passes name no longer declared | Candidate invalid under supported named mapping. |
+| Default value, permissions, runner, steps or artifact behaviour changes | Detect relevant changed content when supported | Behavioural change/review, never guarantee runtime compatibility. |
 
-Ledger balance recomputation: `SUM(ledger_entry.delta_cents)` per account equals account.balance_cents. Every transaction sum is zero. Provide an admin-local reconciliation command/read-only test; never auto-correct discrepancy without a separate controlled operation.
+Use documented semantics and golden tests; if a rule cannot be implemented accurately, it is skipped with a diagnostic rather than guessed.
 
-### MongoDB (P1)
-- Collection `simulation_artifacts`: _id=job ID, sandboxId, ruleHash, fixtureHash, engineVersion, entries (bounded per run), summary, createdAt, expiresAt.
-- Index sandboxId + createdAt; TTL on expiresAt if enabled. Artifact status in PG updated only after successful upsert. Retry upserts by fixed job ID. Artifact absence must not invalidate ledger or delete authoritative job summary. For required activation check rely on compact PG result and hashes, not Mongo.
-- Optional `agent_artifacts` for redacted tool-call history; no sensitive prompts by default.
+### Comparison algorithm
 
-### Redis (P1)
-- `job-progress:{sandboxId}:{jobId}` TTL 10 min; `artifact-summary:{sandboxId}:{jobId}` TTL 1 min. Authenticate/authorize in API before using cache key. Redis outage falls back to PG / Mongo; no effect on transaction correctness. Do not rely on Redis locks for ledger correctness.
+Evaluate the **same observed call site** against both baseline and candidate. Baseline violations remain visible but are not new regressions. Outcomes:
 
-### S3 (P1/P2)
-Object key `sandbox/{sandboxId}/exports/{jobId}.json`. Private bucket, encrypted, blocked public access, lifecycle expiration (e.g. 7 days for demo exports), download only through authenticated API or short-lived presigned URL. No customer PII or credentials.
+- `REGRESSION`: baseline supported checks pass and at least one candidate supported check fails; attach evidence.
+- `PREEXISTING_FAILURE`: baseline has a supported failure; show candidate findings independently, including any newly introduced rule failures.
+- `STATIC_PASS`: all supported checks pass with no material unknown for the assessed checks; not proof of runtime success.
+- `NEEDS_REVIEW`: relevant unsupported expressions, inherited secrets, behavioural changes, incomplete evidence or inconclusive comparison.
+- `NOT_APPLICABLE`: caller not in selected version/scenario; not included in counts of evaluated calls.
 
-## 7. Event processing, jobs and correctness
+If an observed candidate violation coexists with substantial baseline uncertainty, keep the supported violation and label baseline comparison uncertain; don't assert a regression. Use explicit findings plus a primary status so counts never hide secondary issues. Report counts at call-site granularity, and separate repository rollups using worst *supported* evidence plus coverage. Transitive exposure counts are separate.
 
-### Canonical envelope
+### Determinism and identity
+
+Sort outputs by canonical IDs and reason codes. Hash canonical normalized analysis inputs: workspace/snapshot ID, exact comparison SHA pair, scenario, eligible edges, analyzer version. Store an immutable report for that key. Exclude run timestamps and transient job IDs from normalized result hash. Repeating identical inputs must not create different findings due solely to execution order. A refreshed graph or rule change creates a new key.
+
+## 7. MongoDB persistence and job correctness
+
+Use one MongoDB database with explicit indexes and workspace scoping. Local standalone MongoDB is enough: design single-document atomic state updates, immutable records and idempotent operations; do not rely on multi-document transactions unless a replica set is configured and tested.
+
+| Collection | Main fields | Indexes/constraints |
+|---|---|---|
+| workspaces | id, mode, installationId (optional), selectedRepoIDs, owner/config metadata | unique id; installation mapping where applicable |
+| repositories | workspaceId, repoId, displayName, defaultBranch, lastObservedSha, status | unique workspaceId + repoId |
+| workflow_definitions | workspaceId, locator, rawHash, normalized contract/calls, parserVersion, diagnostics | unique workspaceId + repoId + path + sha + parserVersion |
+| graph_snapshots | workspaceId, id, state, selected scope, refs/edges metadata, limits, timestamps | unique workspaceId + id; optional chunk collections with bounded size |
+| graph_edges | workspaceId, snapshotId, callerId, jobId, calleeId or unresolved info | unique workspaceId + snapshotId + callerId + jobId; indexes on caller and callee |
+| reports | workspaceId, analysisKey, inputs, summary, normalizedHash, creation time | unique workspaceId + analysisKey |
+| report_findings | workspaceId, analysisKey, callId, stable findingId, status/evidence | unique workspaceId + analysisKey + findingId; paging index |
+| jobs | workspaceId, jobId, requestKey, type, payload, state, attempts, leaseToken, leaseUntil, resultId | unique workspaceId + requestKey; state + nextAttempt + leaseUntil |
+| webhook_deliveries (P1) | installationId, deliveryId, event type, processing state, normalized job ref | unique installationId + deliveryId; bounded retention |
+
+Avoid unbounded embedded documents; use paged edge/finding collections for scale and validate per-report caps. Never store OAuth tokens, app private keys, webhook secrets, repository secret values or full unfiltered job logs in these records. Keep fixture reset local only.
+
+### Import and publish lifecycle
+
+A snapshot starts BUILDING; idempotently upsert definitions and edges by unique keys, then publish READY or PARTIAL only after scan completes with diagnostics. Readers never see incomplete BUILDING data as an authoritative snapshot. If a crash leaves staged data, retry or mark FAILED and clean staged objects, never mix distinct source snapshots. Reports reference immutable published snapshots.
+
+### Durable jobs
+
+Commands resolve a stable key, insert/upsert one QUEUED job and return 202. A bounded executor atomically claims eligible work using a lease token, renews long-running leases, and performs idempotent persistence. Every job state update verifies the current lease token so a stale worker cannot finish or requeue another attempt. Write result records deterministically with insert-if-absent semantics; compare hashes on collisions, never overwrite completed results. Expose results only after the current lease holder links the immutable completed result through a successful job-state CAS. This avoids treating a read-then-write check across collections as an atomic transaction. Use unique key/upsert to prevent duplicate reports if a process crashes after saving but before job acknowledgement.
+
+States: QUEUED → RUNNING → SUCCEEDED / PARTIAL / FAILED; transient source failures return to QUEUED with capped exponential delay and jitter. Network failures/rate limits are retryable; permission/invalid input errors require review. Support retry caps, deadlines, clear diagnostic reason and a visible manual rescan. Do not require a separate queue service for P0.
+
+## 8. GitHub integration, API, and test orchestration
+
+### Source adapter
+
+```java
+interface RepositorySource {
+    Page<RepositoryRef> listRepos(WorkspaceScope scope, PageCursor cursor);
+    ResolvedRef resolve(RepositoryRef repo, String ref);
+    List<WorkflowPath> listWorkflows(RepositoryRef repo, String sha);
+    WorkflowBlob readWorkflow(RepositoryRef repo, String sha, WorkflowPath path);
+}
+```
+
+- `FixtureRepositorySource`: local manifest and files, deterministic fake commits, simulated 403/404/rate limits; default runtime.
+- `GitHubRepositorySource`: server-side client using configured personal GitHub App installation, the minimum permissions for relevant endpoints, metadata/contents read and PR read only if needed. Select owned/demo repos explicitly. Use installation-scoped tokens with expiry; keep app private key outside repo, never return token to client.
+- Resolve refs and retrieve contents at exact SHAs (never silently fall back to current branch). Follow GitHub pagination, honor API limits/reset and Retry-After where provided, cap concurrency and durations. Treat not found/permission errors honestly; private or inaccessible resources are not automatically compatible.
+- Start with manual sync locally; an inbound public webhook URL is not needed for P0. P1 webhook receiver validates signature on raw body before parse, records unique delivery ID, verifies selected installation and eligible event, queues analysis by exact SHA pair and handles duplicate events safely.
+- Optional PR check requires explicit Checks write permission in the demo installation (and any other endpoint-specific required permission); it is a separate opt-in capability, not a baseline integration permission.
+
+### REST command API (proposed)
+
+All workspace-bearing endpoints verify workspace access server-side. Local-only mode is single-user and loopback-bound by default; local auth/CSRF controls protect mutations. Pagination and validation are mandatory; use stable Problem Details responses.
+
+| Method | Path | Result |
+|---|---|---|
+| GET | /api/health | Readiness status without secrets |
+| GET | /api/workspaces | Listed authorized workspaces |
+| POST | /api/workspaces/demo | Create seeded demo workspace; local profile |
+| POST | /api/workspaces/{id}/sync | Scoped import; 202 job reference |
+| GET | /api/workspaces/{id}/jobs/{jobId} | Job state and progress |
+| POST | /api/workspaces/{id}/analyses | Validate and queue comparison; 202 job |
+| GET | /api/workspaces/{id}/reports/{idOrKey} | Completed summary and coverage |
+| GET | /api/workspaces/{id}/reports/{idOrKey}/export?format=md | Download deterministic report; json also supported |
+| POST | /api/webhooks/github | P1 only; signature validation and dedup |
+| POST | /api/workspaces/{id}/reports/{reportId}/test-runs | P1 only; approve bounded trusted fixture run |
+
+Example analysis request (IDs are illustrative; real values returned by discovery):
+
 ```json
 {
-  "eventId": "00000000-0000-4000-8000-000000000011",
-  "schemaVersion": 1,
-  "type": "PAYROLL_DEPOSIT_POSTED",
-  "sandboxId": "00000000-0000-4000-8000-000000000010",
-  "sequence": 1,
-  "occurredAt": "2026-12-22T15:00:00Z",
-  "correlationId": "00000000-0000-4000-8000-000000000011",
-  "causationId": null,
-  "payload": {
-    "sourceEventId": "demo-pay-001",
-    "accountId": "00000000-0000-4000-8000-000000000001",
-    "amountCents": 200000,
-    "currency": "CAD",
-    "ledgerTransactionId": "00000000-0000-4000-8000-000000000012"
-  }
+  "snapshotId": "snap-example",
+  "baselineWorkflowId": "workflow-a",
+  "candidateWorkflowId": "workflow-b",
+  "scenario": "PROPOSED_UPGRADE",
+  "eligibleCallIds": ["call-1", "call-2"]
 }
 ```
 
-Kafka topic `relay.domain.v1`, key sandboxId. Types: PAYROLL_DEPOSIT_POSTED, SIMULATED_TRANSFER_POSTED, BILL_PAYMENT_POSTED (if implemented), WORKFLOW_EXECUTION_COMPLETED. Only PAYROLL_DEPOSIT_POSTED triggers v1 rules; generated transfers cannot recursively trigger workflows. Other types auditable. Version unknown → quarantine, not silently accept. Event IDs stable. Local profile one partition to begin; future partitions sandbox-keyed. Offsets commit only after successful database processing. Kafka ordering exists within a partition; it does not imply business correctness across service calls or retry topics.
+GraphQL at `/graphql` for read-only exploration: `workspace(id)`, `snapshot(id)`, `workflow(id)`, `consumers(workflowId, directOnly, first, after)`, `report(id)`, paginated `findings(filter, first, after)`. Nest selectors under workspace; use access checks on every resolver, query depth/complexity limits and batch fetching to avoid N+1. No write mutations until justified.
 
-### Deposit and execution sequence
+### P1 controlled compatibility testing
 
-```mermaid
-sequenceDiagram
-    participant UI as Demo UI
-    participant API as Spring API
-    participant DB as PostgreSQL
-    participant Relay as Outbox relay
-    participant K as Kafka
-    participant W as Execution worker
-    UI->>API: POST synthetic payroll event + Idempotency-Key
-    API->>DB: Lock sandbox; validate/dedup; post balanced deposit; insert source event and outbox
-    DB-->>API: Commit
-    API-->>UI: Accepted event ID
-    Relay->>DB: Claim next pending outbox row
-    Relay->>K: Publish using sandbox key
-    K-->>Relay: Broker acknowledgement
-    Relay->>DB: Mark published
-    K->>W: Deliver event (may repeat)
-    W->>DB: Lock sandbox; inbox check; active version check; evaluate
-    W->>DB: Atomically post transfer/skip, execution audit, inbox, result outbox
-    DB-->>W: Commit
-    W-->>K: Commit offset
-    UI->>API: Poll event/execution
-    API-->>UI: Outcome + audit trail
-```
+The real differentiator over a YAML linter is testing a candidate against representative consumers. Implement an opt-in test adapter only after static analysis works.
 
-**Important design subtleties**
-1. Ingress endpoint uses stable sourceEventId and request idempotency key. Exact repeated payload → prior result; same identifier with different payload → 409 conflict.
-2. All domain event rows for a sandbox are allocated monotonic sequence IDs under sandbox lock. Outbox relay uses one publisher in MVP and selects unsent Kafka rows in sequence order per sandbox; no later Kafka row may bypass an earlier pending row for that sandbox. Rabbit jobs can publish independently. Repeat after lease timeout; only mark successful after broker acknowledgement. Keep long broker waits outside database transactions.
-3. There may be later deposits/other effects before a worker handles the first event. To make preview and sandbox behaviour deterministic, enforce **one unprocessed eligible payroll event per sandbox** at ingress (409 with retry hint if an active workflow's prior payroll decision is pending). Block new simulated clock advances and ledger-affecting writes while an eligible payroll is pending; permit explicit pause. Under sandbox lock record trigger's selected version ref at ingress. Worker rechecks current active version matches it. Newer activation never applies to older events. Non-eligible payroll events are settled immediately and audited as no active rule.
-4. Worker handles exact event IDs once using unique inbox and execution keys. Event-inbox mark, ledger changes, execution result, pending state clear and follow-up outbox commit together. Skip/failure after validation is an auditable terminal state; infrastructure errors roll back and retry. Poison events become visible in DLQ/quarantine and mark the trigger as failed via a controlled recovery endpoint/job; never leave sandbox silently pending forever.
-5. No exactly-once guarantee across brokers. Effectively-once **financial effect** for a unique eligible trigger comes from database constraints and transactions, not Kafka/Rabbit guarantees. Do not set external side effects independent of commits.
-6. Activation, pause, ledger posts, bill edits, synthetic clock advances and event execution contend on the same sandbox lock in v1. That intentionally limits throughput per sandbox and simplifies correctness. Scale across sandboxes/partitions later.
-7. Polling UI: initially every 1–2 s while event pending, stop on terminal or after 30 s and offer refresh. SSE optional, unnecessary for MVP.
+1. Choose a small **allowlisted demo repository** with a pre-reviewed harness workflow on a trusted branch. Only synthetic controlled source and workflow revisions are eligible.
+2. Verify candidate and baseline full SHAs and input fixture IDs against store/allowlist; require explicit approval, no user-supplied commands or arbitrary URLs.
+3. Run the pre-reviewed, fixed harness for baseline and candidate with equivalent source fixtures and environment. Where reusable workflow ref must be literal, use separate trusted wrapper fixtures or reviewed pinned test PRs for each revision rather than trying to interpolate a dynamic workflow reference.
+4. Use GitHub-hosted runner or another reviewed ephemeral isolation boundary, read-only default job token, no secret-bearing environment, no deployments, no self-hosted runner shared with valuable systems.
+5. Poll/ingest trusted run outcomes using exact run IDs. Separate compile/test/scan/artifact checks, infrastructure errors, cancellations and skipped tests.
+6. Persist paired evidence and link run IDs; compare pass/fail and elapsed time only where equivalent conditions are known. No production claims. Do not dispatch live untrusted fork code with privileged credentials or use `pull_request_target` to execute fork code.
+7. If no credentialed runner is available for demo, use recorded/synthetic results clearly marked **simulated**, not claimed as real test evidence.
 
-### Kafka failure handling
-- Retry transient DB/broker connectivity failures with bounded backoff; do not commit offset for an unprocessed event.
-- After bounded retries or invalid schema, route to a dedicated `relay.domain.dlt.v1` with safe headers and error code; retain original event ID. Acknowledge source offset only after DLT publication confirmed. Admin recovery can inspect and terminally fail a poisoned pending event without posting money. Never replay DLT blindly.
-- On reprocessing after database commit and before offset ack, inbox finds processed event and exits without side effects.
-- If consumer is offline, show pending; relay backlog visible and alertable.
+No production CI changes. Upgrade PR generation in P2 requires a reviewed patch preview, separate scope, target repository allowlist and human approval.
 
-### RabbitMQ asynchronous jobs
-Exchange `relay.jobs` (direct); routing keys `simulation.run.v1`, `agent.draft.v1`; queues `simulation.run.v1`, `agent.draft.v1`; separate retry/DLQ names. Durable queue/exchange, persistent message, publisher confirmations, manual acknowledgement. Job message includes only jobId, sandboxId, requestHash, correlationId. Inputs already stored immutably in DB at enqueue.
-- Worker atomically claims job if QUEUED or expired lease; if already SUCCEEDED acknowledge duplicate. For RUNNING with valid lease retry later (don't concurrently execute). If crash before ack, lease/recovery requeues or allows claim after expiry.
-- Transient retry via bounded delayed retry queue/backoff; terminal invalid input marks FAILED. Acknowledge only after durable completion or confirmed terminal recording. Work may repeat after crash, but output upserts are idempotent. Agent provider cost can duplicate under crash, so cap attempts and disclose that limitation.
-- Simulation result and agent draft summary are stored in PG; larger artifact written with stable key before summary completion. On retry, overwrite the same idempotent artifact. No simulation/AI write path into ledger.
-- Monitor queue age, failed jobs, outbox delay, retries and stale leases.
+## 9. Security and AI
 
-## 8. Simulation and agent design
+- Default Docker bind to localhost; MongoDB private Compose network, authentication where configured, no public DB port. Do not deploy unauthenticated demo mode to the Internet.
+- Use minimal repository permissions. Protect secrets with local environment or mounted file; redact logs; never commit `.env`, PEM keys, tokens, database dumps or secret values. Validate outbound GitHub API host and path; prevent arbitrary user-provided URLs.
+- Treat workflow source, PR text, logs and response payloads as untrusted. Use safe YAML parsing, source limits, timeout and SSRF defenses. Render escaped text; sanitize exported Markdown and no raw HTML. Never execute source during static analysis.
+- If a GitHub App is used, installation access does not itself authorize every web user. Local use is owner-scoped; any hosted multi-user variant requires a real identity/installation authorization model, tenant isolation and explicit review before public exposure.
+- Avoid exposing workflow content beyond authorized scope; permit local workspace deletion. Store only needed metadata and small excerpts. Revoke tokens/uninstall app after demonstrations.
+- Webhooks: HMAC SHA-256 raw-body signature, constant-time compare, reject before handling, bound size; validate installation and repo selection. No duplicate processing on same delivery.
+- AI optional: deterministic engine owns classifications. Agent receives sanitized issue evidence with source bounds and returns a structured explanation/migration proposal. Reject unverifiable claims and don't give model tokens, arbitrary shell/network, merge tools or secret-bearing logs. Treat prompt injection from source content as data. Store provider/model metadata only if used.
 
-### Deterministic simulator
-Input: rule definition/hash, synthetic opening balances, bill schedule snapshot, time zone and chronological event list with timestamps and stable tie-break sequence. Limit e.g. 500 events, 90 simulated days per run for MVP. Sort by effective timestamp then input seq; reject duplicates conflicting in payload. Use the same pure RuleEvaluator as execution, with a separate in-memory state adapter. Do not call production/Sandbox ledger service or emit live domain events from simulation.
-- Virtual events: PAYROLL_DEPOSIT (post simulated balance change then evaluate), BILL_DUE (attempt synthetic debit if sufficient; else mark not paid), ADVANCE_DATE. No actual spending/recommendations.
-- Output item per event: prior state, event, post-event pre-rule state, result/reason, simulated transfer, resulting balances, reserve/floor calculations, warnings.
-- Summary: total synthetic transferred, minimum chequing balance, skipped actions by reason, unpaid bills count. Compare two versions on same fixtureHash and engineVersion.
-- Store exact normalized fixture, ruleHash and engineVersion in job input/summary; deterministic content hash excludes runtime-generated run IDs and wall-clock timestamps. Run twice → identical normalized results. Clearly identify modeled assumptions, not forecasts.
+## 10. Testing, evidence, benchmarks
 
-### AI: natural-language drafting + read-only tool use (P1)
-Python worker owns a limited orchestration loop, calls AWS Bedrock Converse with a model that supports tool use in the selected region, and validates tool requests/results against Pydantic types. Select model ID via environment config; check availability and pricing at deployment. A mock provider makes offline local demo and tests free/reproducible.
-- Agent instructions: translate user's requested workflow only into supported schema; ask clarifying questions for missing parameters; no invented advice, real actions, financial promises, arbitrary URLs or code.
-- Tools (server enforces sandbox scope and schema):
-  - `list_accounts()` → demo account IDs/labels/kinds, synthetic balances.
-  - `get_upcoming_obligations(horizonDays)` → bounded aggregate and sanitized labels.
-  - `validate_draft(draft)` → Java validation and machine-readable errors.
-  - `preview_draft(draft, fixtureId)` → read-only deterministic preview, synchronous bounded tool preview (avoids worker deadlock), summary only.
-  - `explain_decision(executionId)` → read-only stored audit facts (optional).
-- Agent max 6 model turns and 8 tool invocations, 45–60 s deadline, bounded tokens, no external browsing, no secrets or unrestricted HTTP. If missing data, return NEEDS_CLARIFICATION with questions. If invalid/model refuses/fails, return VALIDATION_ERROR or PROVIDER_UNAVAILABLE; manual form still works.
-- Treat model outputs and user-imported text as untrusted. Unknown fields/action types, mismatched account IDs, excessive amounts, attempt to instruct system to ignore constraints → reject. Model suggestions are drafts only. Java validation runs before storing and again on publish/execute.
-- Use deterministic simulation facts for generated explanation; display assumptions and reason codes; do not let model fabricate balance or claim checks happened.
-- Internal routes accessible only on private network with scoped service token/identity; job-specific access scoped to assigned sandbox. The agent can submit a draft result to a specific job but cannot activate rules or post transfers. No shared broad admin credential.
-- Evaluation: run fixture prompts with expected valid rule and expected clarifications; invalid unsupported requests must not generate executable actions, tenant escape or malformed payload. Mock tests in CI, optional manual Bedrock integration test with budget.
-
-## 9. REST API contract
-
-Prefix `/api/v1`; same-origin public UI behind HTTPS proxy. UUIDs in paths, UTC ISO 8601 times, LocalDate for due dates, integer cents. For state-changing synthetic events, publish/activate, and simulations use Idempotency-Key header; on same key and different body return 409. Pagination default 25, max 100, stable cursor or page with explicit ordering; all routes tenant-filtered. Errors use application/problem+json with type, title, status, code, correlationId and optional field errors. Do not leak stack traces.
-
-| Method/path (relative to /api/v1) | Request / response semantics |
+| Layer | Required examples |
 |---|---|
-| POST /auth/login | Demo/local credentials; creates secure HttpOnly session cookie. 200 user or generic 401. |
-| POST /auth/logout | Invalidates session; 204. CSRF enforced. |
-| GET /auth/me | Current user and sandbox list. |
-| GET /sandboxes | Owned sandboxes. |
-| POST /sandboxes | Create synthetic sandbox; 201 id, time/zone. |
-| GET /sandboxes/{s}/accounts | Owned user accounts, balances, currency; exclude clearing from UI. |
-| GET/POST /sandboxes/{s}/obligations | List/create bill; 201 for creation. |
-| PATCH /sandboxes/{s}/obligations/{b} | Edit/cancel pending obligation; 409 if eligible event pending or state immutable. |
-| GET/POST /sandboxes/{s}/workflows | List/create workflow with initial draft; 201 IDs. |
-| GET /sandboxes/{s}/workflows/{w} | Header and versions. |
-| POST /sandboxes/{s}/workflows/{w}/versions | Create new draft; 201 version+hash. No mutation of prior version. |
-| POST /sandboxes/{s}/workflows/{w}/versions/{v}/validate | Validation errors or normalized draft/hash. |
-| POST /sandboxes/{s}/simulations | versionId + fixtureId or bounded synthetic fixture; 202 jobId (P0 may complete inline and return SUCCEEDED). |
-| GET /sandboxes/{s}/jobs/{j} | Status, timestamps, safe error, summary; authorized artifact link when available. |
-| GET /sandboxes/{s}/jobs/{j}/timeline | Paginated simulated event outcomes. |
-| POST /sandboxes/{s}/workflows/{w}/versions/{v}/publish | Validate immutable definition, record preview job ID; 200 published version or 422 mismatch. |
-| POST /sandboxes/{s}/workflows/{w}/activate | versionId, successful previewJobId; explicit approval; 200 active state. |
-| POST /sandboxes/{s}/workflows/{w}/pause | 200 paused state. |
-| POST /sandboxes/{s}/events/payroll | sourceEventId, accountId, amountCents; 202 eventId, state; identical repeat prior response. |
-| POST /sandboxes/{s}/clock/advance | New synthetic effective time; monotonic, bounded; blocks while payroll pending. |
-| GET /sandboxes/{s}/events/{e} | Synthetic event and execution status. |
-| GET /sandboxes/{s}/executions | Filter outcomes by version/date/reason; paginated. |
-| GET /sandboxes/{s}/executions/{id} | Decision facts, ledger transaction metadata, correlation ID. |
-| GET /sandboxes/{s}/ledger | Synthetic ledger history; include balanced entries and filters. |
-| POST /sandboxes/{s}/agent/drafts | Natural-language intent + optional fixture; 202 jobId. |
-| POST /sandboxes/{s}/demo/reset | Development-only or per-owner demo sandbox reset; no shared/global state reset. New sandbox/fixture recommended instead of deleting live state. |
+| Parser | YAML 'on' key, duplicate keys, unsafe tags, malformed docs, ambiguous scalar, input types, local/remote call, absent vs null, nested calls. |
+| Ref resolver | exact SHA, branch/tag observation, local same commit, missing ref, inaccessible repo, unauthorized scope, retries and bounds. |
+| Graph | direct edges, multi-hop path, shared callee, cycle, repeated paths, max-depth cutoff, unresolved edge, same repo different revisions. |
+| Contract diff | each supported rule, baseline failures, type mismatch, expression unknown, named secret changes, removed output usage, default/runner change. |
+| Mongo + jobs | Testcontainers real MongoDB, unique indexes, immutable snapshot, duplicate request, expired lease retry, stale lease rejection, partial report not visible. |
+| REST/GraphQL | input validation, access scope, pagination, bounded depth, status/export, no secrets leaked, stable response errors. |
+| UI | import -> select baseline/candidate -> result -> finding -> export; loading, partial and unknown cases. |
+| Integration (P1) | signature valid/invalid, same delivery twice, exact commit event, PR reporting permission denied, controlled paired tests. |
 
-Internal private endpoints (P1) for agent tools/result use job-specific authorized context; not mounted on the public proxy. Use OpenAPI/Swagger spec generated from annotated controllers or maintained in docs/openapi.yaml and validated by contract tests.
+Use golden fixture reports; compare stable normalized hashes and expected findings. Seed a deliberately incompatible example with known correct counts plus a case with ambiguous expressions and missing repos. Add graph load fixtures such as 100 repositories/1,000 supported nodes and measure elapsed time, peak heap and API calls on named local hardware. Report measured median/range for repeated runs, not invented speedups. Compare an indexed reverse traversal with a naive repeated scan if useful. Bound the test job budget.
 
-Example API transaction submission:
-```json
-{"sourceEventId":"demo-pay-001","accountId":"00000000-0000-4000-8000-000000000001","amountCents":200000}
-```
-Example completion response:
-```json
-{
-  "status": "SUCCEEDED",
-  "reasonCode": "TRANSFER_ELIGIBLE_REMAINDER",
-  "decision": {
-    "balanceBeforeCents": 200000,
-    "billReserveCents": 80000,
-    "minimumBalanceCents": 50000,
-    "transferCents": 70000,
-    "sourceBalanceAfterCents": 130000
-  }
-}
-```
+## 11. Local operations and optional AWS
 
-Use 400 for malformed input, 401 unauthenticated, 403 unauthorized internal operation, 404 inaccessible/missing scoped resource, 409 conflicting state/idempotency and 422 semantic validation failure. Use reason codes INACTIVE_WORKFLOW, WRONG_ACCOUNT, SUPERSEDED_VERSION, NO_ELIGIBLE_REMAINDER, CAP_ZERO, TRANSFER_ELIGIBLE_REMAINDER, INVALID_CONFIGURATION, BALANCE_LIMIT, PROCESSING_FAILED. Avoid free-form explanations as logic.
+- One documented `docker compose up --build` from repo root; fixture mode default. API/UI served on localhost; DB internal network.
+- Frontend build can be served through a small same-origin proxy, API commands/GraphQL proxied to Spring; restrict dev CORS. Keep config in sample environment file using dummy values.
+- CI uses Maven verify, npm tests/build, real MongoDB integration tests and dependency review. Pin action versions and runner environment; protect secrets in CI.
+- Observe import/analysis duration, queue length, failures by reason, coverage count and rate-limit errors via Spring Actuator and safe structured logs. Use local log output; no external telemetry required.
+- Optional AWS learning path: export sanitized report artifact to private S3 bucket or temporary test deployment of Docker image via ECR and ECS/Fargate with CloudWatch; choose viable MongoDB networking/storage before any deployment. No public production service required. Use least-privilege role, encryption/private access, budget alert and a teardown checklist (tasks/services, load balancer/NAT if used, ECR, logs, bucket/object retention). Keep local reproduction as source of truth; document actual commands and costs if experiment completed. No recurring cloud service by default.
 
-## 10. Security, privacy and operations
-
-### Threat model (sandbox prototype)
-| Threat | Mitigation |
-|---|---|
-| CSRF, stolen session | Spring Security session, HttpOnly/SameSite cookie, Secure in TLS, CSRF token for writes, session expiration, same-origin UI. |
-| Tenant data leaks / IDOR | Owner check on every sandbox/resource, sandbox-scoped queries and composite FK; return 404 for other owner's IDs; negative tests. |
-| Duplicate/lost monetary effect | Stable keys, outbox/inbox, ledger invariants and DB locks, retries and reconciliation. |
-| Prompt injection | Treat tool inputs and user text as data, allowlist tools and arguments, agent incapable of ledger writes, explicit approval and engine validation. |
-| Real credentials accidentally used | No banking SDKs; synthetic-only fixtures; secret scan; never paste statements/tokens into public demo. |
-| Abuse/resource exhaustion | Bound job concurrency, event payload size/number, draft size, LLM tokens/time, request rate; per-sandbox quotas, private demo by default. |
-| Leaked database or artifacts | Private services, no public ports, encryption where deployed, bounded retention, least-privilege identities, no secrets in logs. |
-| Dependency/supply chain | Pinned versions, lockfiles, automated vulnerability scanning, review base images and updates. |
-
-Authentication v1: local seeded test user only in dev/demo profile; password hash in DB, password provided via env/setup, never committed. Hosted version requires real authentication/access restriction (e.g. private SSM tunnel or invitation-specific strong passwords + TLS); no publicly open write endpoint. Spring Session JDBC/shared store required before scaling API replicas beyond one. Use least privilege for worker/agent. Admin actions off in prod config. Avoid displaying or sending personal financial data to AI; anonymized synthetic context only.
-
-### Observability
-- Structured JSON logs: correlationId, traceId, sandboxId (synthetic), eventId, jobId, stage, reason code; no sensitive body/token logging.
-- Spring Boot Actuator readiness/liveness; expose only required non-sensitive health externally. Micrometer metrics: ingest rate, eval latency, successful/skipped/failed actions, duplicate count, outbox pending/oldest age, queue depth/job lag, DB lock waits, agent latency/token budget.
-- Optional OpenTelemetry spans propagate correlation metadata across Kafka/RabbitMQ and HTTP; dashboard can start with logs + metrics before external APM.
-- On worker/broker outage show queued/pending. Recover leases, no blind manual replays. Demo operator runbook in IMPLEMENTATION.md.
-
-### Infrastructure and deployment
-1. Local Compose: API, worker, PostgreSQL, Kafka, RabbitMQ, MongoDB, Redis, UI reverse proxy, optional AI worker (services added by phases/profiles). Bind UI/API needed ports to localhost; expose databases only to private Compose network. Named volumes. Healthchecks and retry startup. Seed command explicit, idempotent.
-2. AWS portfolio environment: one disposable Linux EC2 instance (select region and resources after local measurement; enough RAM for multiple brokers), ECR images, instance IAM role, S3 artifact export, CloudWatch logs and Bedrock model permissions only if enabled. Same Compose topology; private network/security group; prefer AWS Systems Manager port-forwarding for private reviewer demo. If exposing web publicly, HTTPS/reverse proxy, auth/rate limit; never expose broker, database or actuator internals. Don't call this a production deployment.
-3. Local Kubernetes P2: kind, API + workers Deployments, Services, ConfigMaps and secrets outside Git, readiness/liveness, resource requests/limits, one API replica without shared sessions, private services, Jobs for migrations. Keep dependencies in dedicated dev namespaces/StatefulSets or external Compose endpoints for a focused experiment. Document which cluster resources are actually tested.
-4. EKS P2 only with a clear infrastructure learning objective and budget; not required to claim Kubernetes exposure. Managed brokers/RDS/production-grade HA are out of scope.
-
-Budget: AWS expenditure varies. Establish cost alert thresholds and short-lived demo lifetime before provisioning; budget alerts are not a guaranteed hard cap. Destroy unused EC2/volumes, ECR images, S3 artifacts and any paid managed resources after recording the demo. Keep mock provider/local demo as default. Review model availability and per-request pricing. Never embed credentials; use instance role, local AWS profile, narrowly scoped CI identity and no secret in repo.
-
-## 11. Testing strategy, quality gates and benchmarks
-
-| Layer | Examples and success criteria |
-|---|---|
-| Pure unit | Rule evaluator exact cents; cap/floor/date boundaries; wrong trigger; invalid IDs; overflow; duplicate event logic; simulator reproducibility. |
-| Database integration | Testcontainers real PostgreSQL; Flyway, lock behaviour, constraints, append-only service, transfer rollback, balance reconciliation, cross-tenant restrictions. |
-| Broker integration | Kafka + RabbitMQ containers, outbox retry, consumer re-delivery after committed effect, duplicate messages, job leases, poison routing. |
-| API | MockMvc contract tests including CSRF, auth, ownership, 400/409/422, idempotency conflicts, bounded inputs. |
-| AI | Mock provider fixtures and malformed/unsupported tool requests; wrong tenant denied; manual form independent of AI. |
-| UI e2e | Playwright run: login, create rule, preview, publish/activate, send deposit, inspect audit, repeat delivery, pause; show failure and pending states. |
-| Performance | Synthetic events across independent sandboxes. Record machine, configuration, sample count, warm-up, p50/p95 latency and throughput, error/duplicate counts; never present invented scale claims. |
-| Recovery | Kill worker, resend same event, restart; verify one transfer and pending recovery. Stop Mongo/Redis; ledger behaviour unaffected. |
-
-Key invariants: debit + credit = 0; ledger sum matches materialized balances; no negative user account; no duplicate effect per trigger; no simulation-to-live writes; model never posts money; only active, approved version is evaluated; constraints enforced under lock.
-
-Targets are proposed not measured: local single-sandbox happy-path execution after worker running within a few seconds; initial 100-event cross-sandbox smoke load has zero duplicate effects and ledger reconciliation mismatch. Measure before making README claims. Unit test core domain heavily; do not optimize for vanity coverage numbers. CI must reject failed tests.
-
-## 12. Repository layout and deliverables
+## 12. Repository structure and deliverables
 
 ```text
-relay/
-  README.md
-  ARCHITECTURE.md
+ripple/
+  ARCHITECTURE.md                 # canonical repository filename
   IMPLEMENTATION.md
+  README.md
   pom.xml
-  mvnw, mvnw.cmd, .mvn/
+  mvnw
   backend/
-    domain/                 # pure Java types/evaluator/simulator
-    platform/               # Spring Boot API/use cases/adapters; API and worker profiles
-  ai-agent/                 # Python provider, tool loop, validation, tests
-  web/                      # React/TypeScript
-  fixtures/                 # synthetic fixture JSON; expected outputs
-  infra/
-    compose.yaml
-    compose.demo.yaml
-    k8s/                    # P2
-    aws/                    # reproducible scripts or IaC  (P1)
+    domain/                       # pure parser, contracts, graph, rules
+    platform/                     # Spring, adapters, Mongo, jobs, APIs
+  web/                            # React + TypeScript
+  fixtures/
+    org-manifest.json
+    repositories/
+    expected/
   docs/
-    openapi.yaml
     adr/
-    runbook.md
-    demo-script.md
+    demo/
+  infra/
+  compose.yaml
   .github/workflows/
-  .env.example
-  .gitignore
-  LICENSE
 ```
 
-Keep repo private during development if preferred and publish only after security review. Pick an open-source license (e.g., MIT for owned code) after checking third-party compatibility; don't distribute third-party data/code without permission. Synthetic fixtures can be created entirely by us.
+The two attached planning documents retain their Library filenames; when copying to a Git repository, use the canonical names above and update their companion links accordingly.
 
-### Proposed ADRs
-1. Modular monolith + separate worker over premature microservices.
-2. PostgreSQL authority, Mongo/Redis only projections/artifacts.
-3. Kafka domain events vs RabbitMQ commands; transactional outbox + inbox.
-4. Concurrency via per-sandbox locks and single pending eligible event.
-5. Pure deterministic rule evaluator shared by execution and simulation; AI untrusted.
-6. Demo EC2/Compose vs EKS cost; local kind for Kubernetes.
-7. Synthetic data only, strict safety boundaries.
+### Portfolio release checklist
 
-### Technical references and product context
-These are starting references, not evidence that our code or configuration has been implemented or verified.
-- Intact Winter 2027 Toronto developer posting: https://intactfc.wd3.myworkdayjobs.com/en-US/intactfc/job/Toronto-Ontario-CAN/Software-Developer-I---4-Month-Co-op-Internship--Winter-2027-_R155112
-- Wealthsimple Winter 2027 internships: https://jobs.ashbyhq.com/wealthsimple/de09418a-8a12-46aa-a371-34bafaf5be26/
-- Wealthsimple Book of Record: https://engineering.wealthsimple.com/inside-the-book-of-record
-- Wealthsimple pay automation: https://help.wealthsimple.com/hc/en-ca/articles/11824632282523-Set-up-automate-your-pay
-- Wealthsimple Penny announcement: https://newsroom.wealthsimple.com/wealthsimple-announces-ai-assistant-penny-and-11-more-releases-at-wealthsimple-presents-something-good-is-going-to-happen
-- Spring Boot 3.5 requirements: https://docs.spring.io/spring-boot/3.5/system-requirements.html
-- PostgreSQL explicit locking (use docs for actual deployed major): https://www.postgresql.org/docs/current/explicit-locking.html
-- Kafka protocol/partition semantics: https://kafka.apache.org/protocol/
-- RabbitMQ publisher and consumer acknowledgements: https://www.rabbitmq.com/docs/confirms
-- AWS Bedrock Converse API: https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html
+- Runnable source repository, clearly scoped README and setup/cleanup instructions.
+- Original screenshots or a 60–90 second demo embedded or linked from README.
+- Architecture and implementation guides; ADRs on version pinning, Mongo persistence, unsupported syntax and runner trust boundaries.
+- Real tests and reproducible fixture data; optional screenshot of a personal authorized GitHub import.
+- Concise results with honest measured benchmark and known limitations.
+- No actual employer assets or data; no secret values; check name and license availability.
 
-## 13. Open decisions and known limitations
+## 13. References and open decisions
 
-- Product name: Relay. Trademark, domain and repository name availability have not been checked. No endorsement or product affiliation.
-- Exact dependency patches, cloud region/model/machine sizing and cost depend on setup. No live services or datasets are needed for the initial version.
-- We have deliberately chosen a single CAD currency, integer-cent ledger, one trigger/action type, coarse per-sandbox locking, one pending eligible payroll at a time and approved version gating. These are real trade-offs, not technical failures.
-- Ledger is synthetic and simplified. No claim of financial compliance, guaranteed funds protection, authoritative real-world recommendations or actual integration with a financial institution.
-- Two-week timeline is ambitious for a solo learner; P0 is the release floor. RabbitMQ/Mongo/Redis/AI/AWS and Kubernetes should be introduced incrementally, not allowed to compromise the core.
-- Neither the implementation nor cloud deployment has been performed yet. All example outcomes and performance targets are design expectations to verify during development.
+Public technical references (verify versions and configuration while implementing):
+
+- GitHub reusable workflows: https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
+- Workflow syntax: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+- GitHub App permissions: https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app
+- GitHub installation authentication: https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation
+- Webhook validation: https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries
+- GitHub Actions trusted workflow boundaries: https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
+- Public Intact context: https://www.linkedin.com/posts/luke-shannon-a41283_intact-idp-activity-7311473786397044736-3TZ2 and https://www.linkedin.com/pulse/community-driven-approach-implementing-practices-large-luke-shannon-anhwc
+
+Open decisions: final Java/Spring/dependency versions, license and product name availability; which personal repositories to install the app on; exact static output-expression support; practical test-harness restrictions; whether AWS/AI are worth investing further time. Validate the market and adoption independently before describing Ripple as a startup. No actual application implementation or deployment is claimed by this specification.
