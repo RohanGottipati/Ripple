@@ -105,6 +105,6 @@ The three sources produced zero parser diagnostics in the demonstration.
 
 ## Next milestone
 
-Day 3 now loads a fixture repository organization, resolves references to exact commits, builds a version-qualified dependency graph and traverses reverse edges to find direct and transitive callers. Day 4 will evaluate baseline and candidate contracts against those call sites. See the [dependency graph documentation](dependency-graph.md).
+Day 3 now loads a fixture repository organization, resolves references to exact commits, builds a version-qualified dependency graph and traverses reverse edges to find direct and transitive callers. Day 4 evaluates baseline and candidate contracts against those call sites. See the [dependency graph documentation](dependency-graph.md) and [impact analysis documentation](impact-analysis.md).
 
 Return to the [living architecture page](architecture.html) for the current end-to-end system view.

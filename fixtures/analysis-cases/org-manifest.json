@@ -1,0 +1,53 @@
+{
+  "repositories": [
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "301"
+        },
+        "name": "ripple-analysis/shared",
+        "defaultRef": "main"
+      },
+      "directory": "shared",
+      "availability": "FOUND",
+      "commits": [
+        "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+        "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4"
+      ],
+      "branches": {
+        "main": "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4",
+        "candidate": "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4"
+      },
+      "tags": {
+        "v1": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3"
+      },
+      "scanRefs": [
+        "v1",
+        "candidate"
+      ]
+    },
+    {
+      "repository": {
+        "id": {
+          "provider": "github",
+          "id": "302"
+        },
+        "name": "ripple-analysis/consumer",
+        "defaultRef": "main"
+      },
+      "directory": "consumer",
+      "availability": "FOUND",
+      "commits": [
+        "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5"
+      ],
+      "branches": {
+        "main": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5"
+      },
+      "tags": {},
+      "scanRefs": [
+        "main"
+      ]
+    }
+  ]
+}

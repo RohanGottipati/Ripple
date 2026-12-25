@@ -33,11 +33,20 @@ public final class GitHubWorkflowParser implements WorkflowParser {
 
     @Override
     public ParsedWorkflow parse(WorkflowLocator locator, String source) {
+        return parse(locator, source, false).parsed();
+    }
+
+    @Override
+    public Observation observe(WorkflowLocator locator, String source) {
+        return parse(locator, source, true);
+    }
+
+    private Observation parse(WorkflowLocator locator, String source, boolean captureBehavior) {
         Objects.requireNonNull(locator, "locator");
         SafeYamlReader.Result yaml = yamlReader.read(source);
         List<ParseDiagnostic> diagnostics = new ArrayList<>(yaml.diagnostics());
         if (yaml.root().isEmpty()) {
-            return new ParsedWorkflow(locator, Optional.empty(), List.of(), diagnostics);
+            return new Observation(new ParsedWorkflow(locator, Optional.empty(), List.of(), diagnostics), Optional.empty());
         }
 
         YamlNode.Mapping root = yaml.root().orElseThrow();
@@ -46,7 +55,9 @@ public final class GitHubWorkflowParser implements WorkflowParser {
             contract = Optional.empty();
         }
         var calls = callExtractor.extract(locator, root, diagnostics);
-        return new ParsedWorkflow(locator, contract, calls, diagnostics);
+        var parsed = new ParsedWorkflow(locator, contract, calls, diagnostics);
+        return new Observation(parsed, captureBehavior && contract.isPresent()
+                ? Optional.of(WorkflowBehaviorReader.read(root)) : Optional.empty());
     }
 
     private Optional<WorkflowContract> extractContract(YamlNode.Mapping root, List<ParseDiagnostic> diagnostics) {

@@ -4,9 +4,9 @@ Know what will break before you update a shared CI/CD workflow.
 
 Ripple is being built to analyze the downstream impact of changing a reusable GitHub Actions workflow. The planned engine compares workflow contracts, maps dependencies and reports affected consumers using static analysis.
 
-**Status — Day 3 complete.** The backend parses reusable-workflow contracts and imports a synthetic eight-repository organization into an immutable, version-aware dependency graph. Reverse traversal finds direct and transitive consumers. The next milestone is the contract compatibility and impact engine.
+**Status — Day 4 complete.** Ripple compares two exact workflow revisions, evaluates direct callers, and reports which regressions a rollout could expose and how they could reach downstream workflows. The next milestone is MongoDB persistence and durable jobs.
 
-Open the [living architecture diagram](docs/architecture.html) in a browser for a visual overview of the current implementation. See the [graph documentation](docs/dependency-graph.md) for the demo, source adapter, graph semantics and verification, the [parser documentation](docs/workflow-parser.md) for supported syntax and limits, [ARCHITECTURE.md](./ARCHITECTURE.md) for product scope and [IMPLEMENTATION.md](./IMPLEMENTATION.md) for the build plan.
+Open the [living architecture diagram](docs/architecture.html) in a browser for a visual overview of the current implementation. See the [impact report documentation](docs/impact-analysis.md) for the demo and rule coverage, the [graph documentation](docs/dependency-graph.md) for the demo, source adapter, graph semantics and verification, the [parser documentation](docs/workflow-parser.md) for supported syntax and limits, [ARCHITECTURE.md](./ARCHITECTURE.md) for product scope and [IMPLEMENTATION.md](./IMPLEMENTATION.md) for the build plan.
 
 ## Prerequisites
 
@@ -21,6 +21,17 @@ Open the [living architecture diagram](docs/architecture.html) in a browser for 
 ./mvnw -pl backend/platform spring-boot:run -Dspring-boot.run.profiles=local
 curl -fsS http://localhost:8080/actuator/health
 ```
+
+## Impact report demo
+
+Build the application and run the fixture comparison from the repository root.
+
+```bash
+./mvnw -B verify
+java -jar backend/platform/target/ripple-platform-0.0.1-SNAPSHOT.jar impact-demo
+```
+
+The demo prints a JSON report for moving the shared workflow's `v1` tag. It includes four exposed direct regressions, a hypothetical regression for a caller pinned to the old commit, one caller flagged for behavior review and one transitive exposure.
 
 ## Dependency graph demo
 
@@ -39,7 +50,7 @@ The demo imports eight repositories, nine workflow revisions and seven calls. Si
 | `backend/domain` | Pure Java: contracts, parser port, graph, analyzer (`dev.ripple.domain.*`) |
 | `backend/platform` | Spring Boot app, adapters, MongoDB, jobs, APIs (`dev.ripple.platform.*`) |
 | `web` | React + TypeScript UI (Day 8) |
-| `fixtures` | Synthetic parser YAML, eight-repository demo, graph edge cases and golden results |
+| `fixtures` | Synthetic parser YAML, eight-repository demo, graph and compatibility edge cases, and golden results |
 | `docs` | Living architecture diagram, parser documentation, decision records and demo assets |
 | `infra` | Compose/infra assets (Day 9) |
 

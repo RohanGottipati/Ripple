@@ -1,0 +1,33 @@
+on: push
+jobs:
+  passing:
+    uses: ripple-analysis/shared/.github/workflows/build.yml@v1
+    with:
+      java-version: '21'
+    secrets:
+      credential: ${{ secrets.DEMO_CREDENTIAL }}
+  preexisting:
+    uses: ripple-analysis/shared/.github/workflows/build.yml@v1
+    with:
+      java-version: 21
+  inherited:
+    uses: ripple-analysis/shared/.github/workflows/build.yml@v1
+    with:
+      java-version: ${{ inputs.version }}
+    secrets: inherit
+  uncertain-baseline:
+    uses: ripple-analysis/shared/.github/workflows/build.yml@v1
+    with:
+      java-version: ${{ inputs.version }}
+  known-regression:
+    uses: ripple-analysis/shared/.github/workflows/build.yml@v1
+    secrets:
+      credential: ${{ secrets.DEMO_CREDENTIAL }}
+  missing:
+    uses: ripple-analysis/missing/.github/workflows/build.yml@v1
+  already-on-candidate:
+    uses: ripple-analysis/shared/.github/workflows/build.yml@candidate
+    with:
+      java-version: '21'
+    secrets:
+      credential: ${{ secrets.DEMO_CREDENTIAL }}

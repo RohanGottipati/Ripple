@@ -1,0 +1,14 @@
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        type: string
+        required: true
+    secrets:
+      credential:
+        required: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo demo

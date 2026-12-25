@@ -213,7 +213,7 @@ Pin exact dependency, plugin and image versions after checking compatibility and
 - `CallSite`: caller locator + job ID, destination reference, supplied input/secret names and typed values, source location; preserve raw source spans but never secret values.
 - `CallEdge`: caller -> callee, one per call site; multiple edges may point to same workflow.
 - `GraphSnapshot`: immutable observed workflow definitions and edges, selected repo scope, resolver timestamp/version, coverage diagnostics.
-- `AnalysisRequest`: snapshot ID, selected workflow baseline/candidate exact locators, scenario (EXPOSURE_ONLY or PROPOSED_UPGRADE), explicit list of consumer edges eligible for proposed upgrade, analyzer version.
+- `AnalysisRequest`: snapshot ID, selected workflow baseline/candidate exact locators, scenario (EXPOSURE_ONLY or PROPOSED_UPGRADE), selected moving refs for exposure-only analysis or an explicit list of eligible call IDs for proposed upgrades, analyzer version.
 - `Finding`: deterministic category, severity, baseline/candidate evidence, call-site identifier, source location, message, supported status, migration hint.
 - `ImpactReport`: immutable analysis key, coverage counters, contract deltas, call outcomes, transitive paths, exposure classification, diagnostic/limitations and timestamps.
 - `Job`: bounded import/analyze/export/optional test operations, immutable request identity, state, attempts, lease expiration and error category.
@@ -294,7 +294,7 @@ Types above are illustrative. Preserve the difference between absent and present
 | Remove declared secret | Caller explicitly passes name no longer declared | Candidate invalid under supported named mapping. |
 | Default value, permissions, runner, steps or artifact behaviour changes | Detect relevant changed content when supported | Behavioural change/review, never guarantee runtime compatibility. |
 
-Use documented semantics and golden tests; if a rule cannot be implemented accurately, it is skipped with a diagnostic rather than guessed.
+The analyzer uses supported semantics from the [GitHub Actions syntax reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax). Unknown values, unsupported syntax and missing data produce review findings or coverage diagnostics.
 
 ### Comparison algorithm
 
@@ -308,9 +308,13 @@ Evaluate the **same observed call site** against both baseline and candidate. Ba
 
 If an observed candidate violation coexists with substantial baseline uncertainty, keep the supported violation and label baseline comparison uncertain; don't assert a regression. Use explicit findings plus a primary status so counts never hide secondary issues. Report counts at call-site granularity, and separate repository rollups using worst *supported* evidence plus coverage. Transitive exposure counts are separate.
 
+For exposure-only analysis, each resolved symbolic call targeting the baseline is checked against the candidate, and only selected ref moves count toward rollout exposure. SHA pins remain hypothetical. Proposed upgrades evaluate explicitly selected call IDs. A same-commit call needs a matching observed caller job at the candidate commit. Transitive paths trace exposed regressions to the failing upstream job.
+
 ### Determinism and identity
 
 Sort outputs by canonical IDs and reason codes. Hash canonical normalized analysis inputs: workspace/snapshot ID, exact comparison SHA pair, scenario, eligible edges, analyzer version. Store an immutable report for that key. Exclude run timestamps and transient job IDs from normalized result hash. Repeating identical inputs must not create different findings due solely to execution order. A refreshed graph or rule change creates a new key.
+
+Day 4 implements the pure Java comparison and the platform report envelope with canonical SHA-256 hashes. The packaged CLI prints the verified fixture report. MongoDB storage and job lifecycle are scheduled for Day 5. See [impact analysis documentation](docs/impact-analysis.md).
 
 ## 7. MongoDB persistence and job correctness
 

@@ -40,7 +40,7 @@ import static dev.ripple.platform.source.SourceResult.Status.*;
 /** Discovers immutable source revisions, then expands their calls breadth-first within scope. */
 @Service
 public final class GraphImporter {
-    private static final String PARSER_VERSION = "workflow-parser-v1";
+    private static final String PARSER_VERSION = "workflow-parser-v2";
     private static final String RESOLVER_VERSION = "graph-resolver-v1";
     private final WorkflowParser parser;
 
@@ -252,7 +252,8 @@ public final class GraphImporter {
                     result = SourceResult.failure(LIMIT_EXCEEDED);
                 } else {
                     sourceBytes += bytes.length;
-                    var definition = new WorkflowDefinition(parser.parse(locator, text), sha256(bytes));
+                    var observation = parser.observe(locator, text);
+                    var definition = new WorkflowDefinition(observation.parsed(), sha256(bytes), observation.behavior());
                     nodes.put(locator, definition);
                     pending.add(new Pending(definition, depth));
                     result = SourceResult.found(definition);

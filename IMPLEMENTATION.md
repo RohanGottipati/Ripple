@@ -239,6 +239,8 @@ Stable `analysisKey` hashes immutable snapshot ID, comparison SHAs, scenario, el
 **Gate:** Assert the complete golden report in pure Java and a second independent fixture with unknown/preexisting cases. Demonstrate the impact report from CLI before building UI.  
 **Commit:** `feat: deterministic workflow contract impact analyzer`
 
+**Day 4 complete.** The pure Java engine compares contracts and evaluates calls against both revisions. The report records each caller's rollout exposure, known failures, uncertainty, repository counts, and shortest paths from transitive consumers to exposed regressions. The packaged CLI demonstrates the [golden eight-repository report](fixtures/expected/analysis/day4-impact.json). A separate [compatibility fixture](fixtures/analysis-cases/org-manifest.json) covers a static pass, preexisting failure, expressions, inherited secrets and unresolved coverage. See [impact analysis documentation](docs/impact-analysis.md) for the CLI, rule scope and verification.
+
 ## 5. Day 5 — MongoDB persistence and durable jobs
 
 Read architecture §7. MongoDB is the primary database, not an extra system added for a logo.

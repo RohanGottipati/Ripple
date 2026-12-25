@@ -64,6 +64,8 @@
                     <include>repositories/**</include>
                     <include>graph-cases/**</include>
                     <include>expected/day3-graph.json</include>
+                    <include>analysis-cases/**</include>
+                    <include>expected/analysis/**</include>
                 </includes>
             </testResource>
         </testResources>

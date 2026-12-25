@@ -1,0 +1,756 @@
+{
+  "normalizedResultHash": "c48b2b481ad9528d5ad97ede6db9566e97917da3c6d3f07103580c2448f262ae",
+  "report": {
+    "analyzerVersion": "compatibility-v1",
+    "baseline": {
+      "commit": {
+        "value": "8976efe672c313ffe967b9cb905773e528608350"
+      },
+      "path": {
+        "value": ".github/workflows/build.yml"
+      },
+      "repository": {
+        "id": "101",
+        "provider": "github"
+      }
+    },
+    "behaviorChanges": [
+      {
+        "field": "jobs",
+        "kind": "CONFIGURATION"
+      }
+    ],
+    "calls": [
+      {
+        "baselineCall": {
+          "declaredRef": "ripple-demo/platform/.github/workflows/build.yml@v1",
+          "id": {
+            "job": "build",
+            "workflow": {
+              "commit": {
+                "value": "754191a3ec1e1d2ff06fafd1e6537621d25e09fb"
+              },
+              "path": {
+                "value": ".github/workflows/ci.yml"
+              },
+              "repository": {
+                "id": "102",
+                "provider": "github"
+              }
+            }
+          },
+          "observedTarget": {
+            "commit": {
+              "value": "8976efe672c313ffe967b9cb905773e528608350"
+            },
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "repository": {
+              "id": "101",
+              "provider": "github"
+            }
+          },
+          "refKind": "REF_LITERAL",
+          "sourceSpan": {
+            "endColumn": 62,
+            "endLine": 5,
+            "startColumn": 11,
+            "startLine": 5
+          }
+        },
+        "candidateCall": null,
+        "comparison": {
+          "baseline": [],
+          "candidate": [
+            {
+              "code": "MISSING_REQUIRED_INPUT",
+              "expected": "STRING",
+              "field": "java-version",
+              "observed": "omitted",
+              "severity": "FAILURE"
+            },
+            {
+              "code": "WORKFLOW_BEHAVIOR_CHANGED",
+              "expected": null,
+              "field": "jobs",
+              "observed": null,
+              "severity": "REVIEW"
+            }
+          ],
+          "candidateOnlyFailures": [
+            {
+              "code": "MISSING_REQUIRED_INPUT",
+              "expected": "STRING",
+              "field": "java-version",
+              "observed": "omitted",
+              "severity": "FAILURE"
+            }
+          ],
+          "status": "REGRESSION"
+        },
+        "exposure": "MOVING_REF"
+      },
+      {
+        "baselineCall": {
+          "declaredRef": "ripple-demo/platform/.github/workflows/build.yml@v1",
+          "id": {
+            "job": "build",
+            "workflow": {
+              "commit": {
+                "value": "2d110c11ec58676cc0ddbc78a20380a931320ce7"
+              },
+              "path": {
+                "value": ".github/workflows/ci.yml"
+              },
+              "repository": {
+                "id": "103",
+                "provider": "github"
+              }
+            }
+          },
+          "observedTarget": {
+            "commit": {
+              "value": "8976efe672c313ffe967b9cb905773e528608350"
+            },
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "repository": {
+              "id": "101",
+              "provider": "github"
+            }
+          },
+          "refKind": "REF_LITERAL",
+          "sourceSpan": {
+            "endColumn": 62,
+            "endLine": 5,
+            "startColumn": 11,
+            "startLine": 5
+          }
+        },
+        "candidateCall": null,
+        "comparison": {
+          "baseline": [],
+          "candidate": [
+            {
+              "code": "WORKFLOW_BEHAVIOR_CHANGED",
+              "expected": null,
+              "field": "jobs",
+              "observed": null,
+              "severity": "REVIEW"
+            }
+          ],
+          "candidateOnlyFailures": [],
+          "status": "NEEDS_REVIEW"
+        },
+        "exposure": "MOVING_REF"
+      },
+      {
+        "baselineCall": {
+          "declaredRef": "ripple-demo/platform/.github/workflows/build.yml@v1",
+          "id": {
+            "job": "build",
+            "workflow": {
+              "commit": {
+                "value": "39e5a5c42491336dfe02cdf8f18f5c37aa31b959"
+              },
+              "path": {
+                "value": ".github/workflows/ci.yml"
+              },
+              "repository": {
+                "id": "104",
+                "provider": "github"
+              }
+            }
+          },
+          "observedTarget": {
+            "commit": {
+              "value": "8976efe672c313ffe967b9cb905773e528608350"
+            },
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "repository": {
+              "id": "101",
+              "provider": "github"
+            }
+          },
+          "refKind": "REF_LITERAL",
+          "sourceSpan": {
+            "endColumn": 62,
+            "endLine": 5,
+            "startColumn": 11,
+            "startLine": 5
+          }
+        },
+        "candidateCall": null,
+        "comparison": {
+          "baseline": [],
+          "candidate": [
+            {
+              "code": "UNDECLARED_INPUT",
+              "expected": "declared input",
+              "field": "legacy-mode",
+              "observed": "supplied",
+              "severity": "FAILURE"
+            },
+            {
+              "code": "WORKFLOW_BEHAVIOR_CHANGED",
+              "expected": null,
+              "field": "jobs",
+              "observed": null,
+              "severity": "REVIEW"
+            }
+          ],
+          "candidateOnlyFailures": [
+            {
+              "code": "UNDECLARED_INPUT",
+              "expected": "declared input",
+              "field": "legacy-mode",
+              "observed": "supplied",
+              "severity": "FAILURE"
+            }
+          ],
+          "status": "REGRESSION"
+        },
+        "exposure": "MOVING_REF"
+      },
+      {
+        "baselineCall": {
+          "declaredRef": "ripple-demo/platform/.github/workflows/build.yml@v1",
+          "id": {
+            "job": "build",
+            "workflow": {
+              "commit": {
+                "value": "301ec95c7f8c323a3cb4b29393e954951be6007a"
+              },
+              "path": {
+                "value": ".github/workflows/ci.yml"
+              },
+              "repository": {
+                "id": "105",
+                "provider": "github"
+              }
+            }
+          },
+          "observedTarget": {
+            "commit": {
+              "value": "8976efe672c313ffe967b9cb905773e528608350"
+            },
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "repository": {
+              "id": "101",
+              "provider": "github"
+            }
+          },
+          "refKind": "REF_LITERAL",
+          "sourceSpan": {
+            "endColumn": 62,
+            "endLine": 5,
+            "startColumn": 11,
+            "startLine": 5
+          }
+        },
+        "candidateCall": null,
+        "comparison": {
+          "baseline": [],
+          "candidate": [
+            {
+              "code": "UNDECLARED_REFERENCED_OUTPUT",
+              "expected": "declared output",
+              "field": "report-id",
+              "observed": "referenced",
+              "severity": "FAILURE"
+            },
+            {
+              "code": "WORKFLOW_BEHAVIOR_CHANGED",
+              "expected": null,
+              "field": "jobs",
+              "observed": null,
+              "severity": "REVIEW"
+            }
+          ],
+          "candidateOnlyFailures": [
+            {
+              "code": "UNDECLARED_REFERENCED_OUTPUT",
+              "expected": "declared output",
+              "field": "report-id",
+              "observed": "referenced",
+              "severity": "FAILURE"
+            }
+          ],
+          "status": "REGRESSION"
+        },
+        "exposure": "MOVING_REF"
+      },
+      {
+        "baselineCall": {
+          "declaredRef": "ripple-demo/platform/.github/workflows/build.yml@8976efe672c313ffe967b9cb905773e528608350",
+          "id": {
+            "job": "build",
+            "workflow": {
+              "commit": {
+                "value": "17c7aaad608c6401c4528b2bc1fd43bae8f84db8"
+              },
+              "path": {
+                "value": ".github/workflows/ci.yml"
+              },
+              "repository": {
+                "id": "106",
+                "provider": "github"
+              }
+            }
+          },
+          "observedTarget": {
+            "commit": {
+              "value": "8976efe672c313ffe967b9cb905773e528608350"
+            },
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "repository": {
+              "id": "101",
+              "provider": "github"
+            }
+          },
+          "refKind": "SHA",
+          "sourceSpan": {
+            "endColumn": 100,
+            "endLine": 5,
+            "startColumn": 11,
+            "startLine": 5
+          }
+        },
+        "candidateCall": null,
+        "comparison": {
+          "baseline": [],
+          "candidate": [
+            {
+              "code": "MISSING_REQUIRED_INPUT",
+              "expected": "STRING",
+              "field": "java-version",
+              "observed": "omitted",
+              "severity": "FAILURE"
+            },
+            {
+              "code": "WORKFLOW_BEHAVIOR_CHANGED",
+              "expected": null,
+              "field": "jobs",
+              "observed": null,
+              "severity": "REVIEW"
+            }
+          ],
+          "candidateOnlyFailures": [
+            {
+              "code": "MISSING_REQUIRED_INPUT",
+              "expected": "STRING",
+              "field": "java-version",
+              "observed": "omitted",
+              "severity": "FAILURE"
+            }
+          ],
+          "status": "REGRESSION"
+        },
+        "exposure": "PINNED"
+      },
+      {
+        "baselineCall": {
+          "declaredRef": "ripple-demo/platform/.github/workflows/build.yml@v1",
+          "id": {
+            "job": "build",
+            "workflow": {
+              "commit": {
+                "value": "e0a5f250e36bd23ded1f9f627b1a6793c9e852f7"
+              },
+              "path": {
+                "value": ".github/workflows/ci.yml"
+              },
+              "repository": {
+                "id": "107",
+                "provider": "github"
+              }
+            }
+          },
+          "observedTarget": {
+            "commit": {
+              "value": "8976efe672c313ffe967b9cb905773e528608350"
+            },
+            "path": {
+              "value": ".github/workflows/build.yml"
+            },
+            "repository": {
+              "id": "101",
+              "provider": "github"
+            }
+          },
+          "refKind": "REF_LITERAL",
+          "sourceSpan": {
+            "endColumn": 62,
+            "endLine": 5,
+            "startColumn": 11,
+            "startLine": 5
+          }
+        },
+        "candidateCall": null,
+        "comparison": {
+          "baseline": [],
+          "candidate": [
+            {
+              "code": "MISSING_REQUIRED_INPUT",
+              "expected": "STRING",
+              "field": "java-version",
+              "observed": "omitted",
+              "severity": "FAILURE"
+            },
+            {
+              "code": "WORKFLOW_BEHAVIOR_CHANGED",
+              "expected": null,
+              "field": "jobs",
+              "observed": null,
+              "severity": "REVIEW"
+            }
+          ],
+          "candidateOnlyFailures": [
+            {
+              "code": "MISSING_REQUIRED_INPUT",
+              "expected": "STRING",
+              "field": "java-version",
+              "observed": "omitted",
+              "severity": "FAILURE"
+            }
+          ],
+          "status": "REGRESSION"
+        },
+        "exposure": "MOVING_REF"
+      }
+    ],
+    "candidate": {
+      "commit": {
+        "value": "e5baef74ab38f652687b51e8ea6d8b3d85853ca4"
+      },
+      "path": {
+        "value": ".github/workflows/build.yml"
+      },
+      "repository": {
+        "id": "101",
+        "provider": "github"
+      }
+    },
+    "changes": [
+      {
+        "after": null,
+        "before": "STRING: 17",
+        "code": "INPUT_DEFAULT_CHANGED",
+        "field": "java-version"
+      },
+      {
+        "after": null,
+        "before": "BOOLEAN, required=false, default=BOOLEAN: false",
+        "code": "INPUT_REMOVED",
+        "field": "legacy-mode"
+      },
+      {
+        "after": "true",
+        "before": "false",
+        "code": "INPUT_REQUIRED_CHANGED",
+        "field": "java-version"
+      },
+      {
+        "after": null,
+        "before": "declared",
+        "code": "OUTPUT_REMOVED",
+        "field": "report-id"
+      }
+    ],
+    "counts": {
+      "affectedRepositories": 4,
+      "evaluated": 6,
+      "exposedRegressions": 4,
+      "needsReview": 1,
+      "notApplicable": 0,
+      "preexistingFailures": 0,
+      "regressions": 5,
+      "staticPasses": 0,
+      "transitiveRepositories": 1,
+      "transitiveWorkflows": 1
+    },
+    "coverage": {
+      "diagnostics": [],
+      "partial": true,
+      "resolvedCalls": 7,
+      "scope": [
+        {
+          "id": {
+            "id": "101",
+            "provider": "github"
+          },
+          "name": "ripple-demo/platform",
+          "refs": [
+            "candidate",
+            "v1"
+          ]
+        },
+        {
+          "id": {
+            "id": "102",
+            "provider": "github"
+          },
+          "name": "ripple-demo/catalog-api",
+          "refs": [
+            "main"
+          ]
+        },
+        {
+          "id": {
+            "id": "103",
+            "provider": "github"
+          },
+          "name": "ripple-demo/payments-service",
+          "refs": [
+            "main"
+          ]
+        },
+        {
+          "id": {
+            "id": "104",
+            "provider": "github"
+          },
+          "name": "ripple-demo/reporting-service",
+          "refs": [
+            "main"
+          ]
+        },
+        {
+          "id": {
+            "id": "105",
+            "provider": "github"
+          },
+          "name": "ripple-demo/customer-api",
+          "refs": [
+            "main"
+          ]
+        },
+        {
+          "id": {
+            "id": "106",
+            "provider": "github"
+          },
+          "name": "ripple-demo/directory-service",
+          "refs": [
+            "main"
+          ]
+        },
+        {
+          "id": {
+            "id": "107",
+            "provider": "github"
+          },
+          "name": "ripple-demo/integration-wrapper",
+          "refs": [
+            "main"
+          ]
+        },
+        {
+          "id": {
+            "id": "108",
+            "provider": "github"
+          },
+          "name": "ripple-demo/notifications-service",
+          "refs": [
+            "main"
+          ]
+        }
+      ],
+      "traversalTruncated": false,
+      "unresolvedCalls": [],
+      "workflowRevisions": 9
+    },
+    "eligibleCalls": [],
+    "movingRefs": [
+      "v1"
+    ],
+    "repositories": [
+      {
+        "directCalls": 1,
+        "exposedRegressions": 1,
+        "primaryStatus": "REGRESSION",
+        "repository": {
+          "id": "102",
+          "provider": "github"
+        },
+        "transitiveWorkflows": 0
+      },
+      {
+        "directCalls": 1,
+        "exposedRegressions": 0,
+        "primaryStatus": "NEEDS_REVIEW",
+        "repository": {
+          "id": "103",
+          "provider": "github"
+        },
+        "transitiveWorkflows": 0
+      },
+      {
+        "directCalls": 1,
+        "exposedRegressions": 1,
+        "primaryStatus": "REGRESSION",
+        "repository": {
+          "id": "104",
+          "provider": "github"
+        },
+        "transitiveWorkflows": 0
+      },
+      {
+        "directCalls": 1,
+        "exposedRegressions": 1,
+        "primaryStatus": "REGRESSION",
+        "repository": {
+          "id": "105",
+          "provider": "github"
+        },
+        "transitiveWorkflows": 0
+      },
+      {
+        "directCalls": 1,
+        "exposedRegressions": 0,
+        "primaryStatus": "REGRESSION",
+        "repository": {
+          "id": "106",
+          "provider": "github"
+        },
+        "transitiveWorkflows": 0
+      },
+      {
+        "directCalls": 1,
+        "exposedRegressions": 1,
+        "primaryStatus": "REGRESSION",
+        "repository": {
+          "id": "107",
+          "provider": "github"
+        },
+        "transitiveWorkflows": 0
+      },
+      {
+        "directCalls": 0,
+        "exposedRegressions": 0,
+        "primaryStatus": "NOT_APPLICABLE",
+        "repository": {
+          "id": "108",
+          "provider": "github"
+        },
+        "transitiveWorkflows": 1
+      }
+    ],
+    "scenario": "EXPOSURE_ONLY",
+    "transitiveExposures": [
+      {
+        "path": [
+          {
+            "declaredRef": "ripple-demo/integration-wrapper/.github/workflows/ci.yml@main",
+            "id": {
+              "job": "build",
+              "workflow": {
+                "commit": {
+                  "value": "b9db344a80639807563f271bcf665811a1d264ba"
+                },
+                "path": {
+                  "value": ".github/workflows/ci.yml"
+                },
+                "repository": {
+                  "id": "108",
+                  "provider": "github"
+                }
+              }
+            },
+            "observedTarget": {
+              "commit": {
+                "value": "e0a5f250e36bd23ded1f9f627b1a6793c9e852f7"
+              },
+              "path": {
+                "value": ".github/workflows/ci.yml"
+              },
+              "repository": {
+                "id": "107",
+                "provider": "github"
+              }
+            },
+            "refKind": "REF_LITERAL",
+            "sourceSpan": {
+              "endColumn": 72,
+              "endLine": 5,
+              "startColumn": 11,
+              "startLine": 5
+            }
+          },
+          {
+            "declaredRef": "ripple-demo/platform/.github/workflows/build.yml@v1",
+            "id": {
+              "job": "build",
+              "workflow": {
+                "commit": {
+                  "value": "e0a5f250e36bd23ded1f9f627b1a6793c9e852f7"
+                },
+                "path": {
+                  "value": ".github/workflows/ci.yml"
+                },
+                "repository": {
+                  "id": "107",
+                  "provider": "github"
+                }
+              }
+            },
+            "observedTarget": {
+              "commit": {
+                "value": "8976efe672c313ffe967b9cb905773e528608350"
+              },
+              "path": {
+                "value": ".github/workflows/build.yml"
+              },
+              "repository": {
+                "id": "101",
+                "provider": "github"
+              }
+            },
+            "refKind": "REF_LITERAL",
+            "sourceSpan": {
+              "endColumn": 62,
+              "endLine": 5,
+              "startColumn": 11,
+              "startLine": 5
+            }
+          }
+        ],
+        "upstreamRegression": {
+          "job": "build",
+          "workflow": {
+            "commit": {
+              "value": "e0a5f250e36bd23ded1f9f627b1a6793c9e852f7"
+            },
+            "path": {
+              "value": ".github/workflows/ci.yml"
+            },
+            "repository": {
+              "id": "107",
+              "provider": "github"
+            }
+          }
+        },
+        "workflow": {
+          "commit": {
+            "value": "b9db344a80639807563f271bcf665811a1d264ba"
+          },
+          "path": {
+            "value": ".github/workflows/ci.yml"
+          },
+          "repository": {
+            "id": "108",
+            "provider": "github"
+          }
+        }
+      }
+    ]
+  }
+}

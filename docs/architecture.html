@@ -162,8 +162,8 @@
       <h1>Living architecture</h1>
       <p>Ripple helps maintainers understand how changes to shared GitHub Actions workflows could affect their consumers. This document tracks the implementation as the system develops.</p>
       <div class="meta">
-        <span class="pill"><span class="dot" aria-hidden="true"></span> Day 3 complete</span>
-        <span>Updated <time datetime="2026-12-23">December 23, 2026</time></span>
+        <span class="pill"><span class="dot" aria-hidden="true"></span> Day 4 complete</span>
+        <span>Updated <time datetime="2026-12-24">December 24, 2026</time></span>
         <span>Version 0.0.1-SNAPSHOT</span>
       </div>
     </div>
@@ -171,19 +171,19 @@
     <div class="summary-grid">
       <article class="summary">
         <h2>Current capability</h2>
-        <p>Ripple imports a scoped fixture organization, parses workflow contracts and calls, resolves exact revisions and finds direct and transitive consumers.</p>
+        <p>Ripple compares exact GitHub Actions workflow revisions and shows which direct callers could regress, which refs would expose them, and which downstream workflows could be affected.</p>
       </article>
       <article class="summary">
         <h2>Verification</h2>
-        <p class="metric">109 tests passed</p>
-        <p class="detail">The eight-repository golden graph and parser suite passed locally. Next milestone is contract compatibility and impact analysis.</p>
+        <p class="metric">126 tests passed</p>
+        <p class="detail">The golden report and independent compatibility fixtures passed locally. The next milestone is durable snapshot and report storage.</p>
       </article>
     </div>
 
     <section class="section" id="architecture" aria-labelledby="architecture-title">
       <div class="section-header">
         <h2 id="architecture-title">Current system architecture</h2>
-        <p>The solid modules are implemented. The dashed component shows the next analysis milestone.</p>
+        <p>The solid modules carry observed workflow evidence from fixture discovery to the impact report. The dashed component shows the next milestone.</p>
       </div>
       <figure>
         <div class="diagram">
@@ -294,12 +294,25 @@
             <p>Selected scope, exact revisions, repository identities, ref observations and coverage diagnostics.</p>
           </div>
           <div class="flow" aria-hidden="true"></div>
+          <div class="module domain">
+            <div class="module-label"><code>backend/domain</code><span>Compatibility and exposure</span></div>
+            <div class="node center-node">
+              <code>ContractDiffer</code> · <code>CompatibilityAnalyzer</code> · <code>ImpactAnalyzer</code>
+              <p>Compare contracts, check callers against each revision and trace exposed regressions through the graph.</p>
+            </div>
+          </div>
+          <div class="flow" aria-hidden="true"></div>
+          <div class="node center-node">
+            <code>ImpactAnalysisService</code>
+            <p>Canonical JSON report, analysis key and stable report hash. The packaged CLI runs the local fixture comparison.</p>
+          </div>
+          <div class="flow" aria-hidden="true"></div>
           <div class="future-node">
-            <strong>Day 4 · Contract compatibility and impact</strong>
-            <p>Compare baseline and candidate contracts against the known consumers and their call evidence.</p>
+            <strong>Day 5 · Persistence and durable jobs</strong>
+            <p>Store immutable graphs and impact reports in MongoDB and run bounded, retryable import and analysis jobs.</p>
           </div>
         </div>
-        <figcaption>The fixture source and importer feed the parser, then expand reachable calls into an immutable snapshot. The graph can be queried in Java today.</figcaption>
+        <figcaption>Fixture discovery and parsing produce an immutable graph. The analyzer accepts that snapshot and a rollout scenario, then emits the report through the Java service or local CLI.</figcaption>
       </figure>
       <div class="health-path">
         <strong>Application health path</strong>
@@ -336,7 +349,7 @@
           <p>Ripple creates a <code>CallSite</code> for job <code>build</code>, a symbolic <code>v1</code> reference and a string input of <code>21</code>.</p>
         </article>
       </div>
-      <p class="notice" style="margin-top: 16px">The <a href="../fixtures/org-manifest.json">demo organization</a> imports eight repositories, nine workflow revisions and seven resolved call edges. Six direct calls reach the shared baseline, while Notifications Service reaches it through Integration Wrapper. The candidate currently has no consumers. Day 4 evaluates the effects of contract changes.</p>
+      <p class="notice" style="margin-top: 16px">The <a href="../fixtures/org-manifest.json">demo organization</a> imports eight repositories, nine workflow revisions and seven resolved call edges. Six direct calls reach the shared baseline, while Notifications Service reaches it through Integration Wrapper. When the demo moves <code>v1</code> to the candidate, four direct regressions are exposed. Directory Service remains pinned, Payments Service needs behavior review, and Notifications Service is exposed through Integration Wrapper.</p>
       <article class="example" style="margin-top: 16px">
         <h3>Example shortest dependency path</h3>
         <pre><code>notifications-service/ci.yml
@@ -374,7 +387,7 @@
     <section class="section" id="roadmap" aria-labelledby="roadmap-title">
       <div class="section-header">
         <h2 id="roadmap-title">Development roadmap</h2>
-        <p>The fixture graph now provides version-specific consumer evidence for the compatibility engine.</p>
+        <p>Ripple now supports local impact comparisons. Day 5 adds durable storage and jobs.</p>
       </div>
       <div class="steps" aria-label="Implemented milestones">
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Domain models</h3><p>Immutable workflow identities, contracts and call sites.</p></div>
@@ -384,7 +397,7 @@
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Validation</h3><p>Uncertainty, invalid job configurations and expanded text limits.</p></div>
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Fixture source</h3><p>Scoped discovery and exact commit retrieval.</p></div>
         <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Dependency graph</h3><p>Version-qualified call edges and shortest evidence paths.</p></div>
-        <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Graph verification</h3><p>Golden graph and isolated failure, ref movement and cycle cases.</p></div>
+        <div class="step"><h3><span class="check" aria-hidden="true">✓</span> Impact analysis</h3><p>Contract deltas, direct findings, rollout exposure and transitive paths.</p></div>
       </div>
       <div class="table-scroll">
         <table>
@@ -393,8 +406,9 @@
             <tr><td>1</td><td>Java backend bootstrap, health endpoint and CI. Frontend setup is scheduled for Day 8.</td><td><span class="status complete">Backend complete</span></td></tr>
             <tr><td>2</td><td>Workflow parser, contracts, consumer calls and diagnostics.</td><td><span class="status complete">Complete</span></td></tr>
             <tr><td>3</td><td>Fixture organization, reference resolution and dependency graph.</td><td><span class="status complete">Complete</span></td></tr>
-            <tr><td>4</td><td>Contract comparison and impact analysis.</td><td><span class="status next">Next</span></td></tr>
-            <tr><td>5–7</td><td>MongoDB, durable jobs, REST, GraphQL and GitHub discovery.</td><td><span class="status planned">Planned</span></td></tr>
+            <tr><td>4</td><td>Contract comparison and impact analysis.</td><td><span class="status complete">Complete</span></td></tr>
+            <tr><td>5</td><td>MongoDB persistence and durable jobs.</td><td><span class="status next">Next</span></td></tr>
+            <tr><td>6–7</td><td>REST, GraphQL and GitHub discovery.</td><td><span class="status planned">Planned</span></td></tr>
             <tr><td>8–10</td><td>Dashboard, Docker, end-to-end tests, benchmarks and release.</td><td><span class="status planned">Planned</span></td></tr>
           </tbody>
         </table>
@@ -404,22 +418,23 @@
     <section class="section" id="verification" aria-labelledby="verification-title">
       <div class="section-header">
         <h2 id="verification-title">Verification and current limits</h2>
-        <p>The parser and graph importer statically observe workflow declarations, references and connected revisions.</p>
+        <p>The impact analyzer uses static workflow and graph evidence.</p>
       </div>
       <ul class="limits">
         <li>Expressions, inherited secrets, conditional calls and matrix expansion carry uncertainty or execution limitations.</li>
         <li>The fixture source supplies repository identities, exact ref resolution and file availability. GitHub discovery is scheduled for Day 7.</li>
         <li>Invalid or oversized YAML is rejected with safe diagnostics. Workflow commands remain unevaluated text.</li>
         <li>Parser diagnostics and call limitations remain attached to graph evidence. Unresolved destinations stay visible, and cycles and import limits are surfaced.</li>
+        <li>Static findings preserve the difference between known violations, rollout exposure and behavior that requires review.</li>
         <li>Snapshot storage and HTTP graph endpoints are scheduled for Days 5 and 6.</li>
       </ul>
       <pre class="run"><code>./mvnw -B clean verify</code></pre>
-      <p style="margin-top: 12px; color: var(--muted); font-size: .91rem">Run the command from the repository root. The Maven build passed all 109 tests at this milestone, including the parser <a href="../fixtures/expected/parser/golden.json">golden fixtures</a> and the <a href="../fixtures/expected/day3-graph.json">golden graph</a>. See the <a href="workflow-parser.md">parser documentation</a> and <a href="dependency-graph.md">graph documentation</a> for precise coverage and bounds.</p>
+      <p style="margin-top: 12px; color: var(--muted); font-size: .91rem">Run the command from the repository root. The Maven build passed all 126 tests at this milestone, including the parser <a href="../fixtures/expected/parser/golden.json">golden fixtures</a> the <a href="../fixtures/expected/day3-graph.json">golden graph</a>, and the <a href="../fixtures/expected/analysis/day4-impact.json">golden impact report</a>. See the <a href="impact-analysis.md">impact analysis documentation</a> for CLI usage and rule coverage.</p>
     </section>
 
     <footer class="footer">
       <p><strong>Living document.</strong> Update this same page after each development milestone with the actual architecture, status, data flow, verification and next step.</p>
-      <p><a href="../README.md">README</a> · <a href="../ARCHITECTURE.md">Product specification</a> · <a href="../IMPLEMENTATION.md">Implementation guide</a> · <a href="workflow-parser.md">Parser reference</a> · <a href="dependency-graph.md">Graph reference</a></p>
+      <p><a href="../README.md">README</a> · <a href="../ARCHITECTURE.md">Product specification</a> · <a href="../IMPLEMENTATION.md">Implementation guide</a> · <a href="workflow-parser.md">Parser reference</a> · <a href="dependency-graph.md">Graph reference</a> · <a href="impact-analysis.md">Impact report</a></p>
     </footer>
   </main>
 </body>

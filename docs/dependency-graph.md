@@ -1,6 +1,6 @@
 # Version-aware dependency graph
 
-Day 3 implementation, verified December 23, 2026. Ripple can import a selected fixture organization, resolve reusable-workflow calls to exact revisions, and find the workflows that depend on a chosen revision. Day 4 uses this evidence for compatibility analysis.
+Day 3 implementation, verified December 23, 2026. Ripple can import a selected fixture organization, resolve reusable-workflow calls to exact revisions, and find the workflows that depend on a chosen revision. The [Day 4 impact analyzer](impact-analysis.md) uses this evidence for compatibility analysis.
 
 ## Run the demo
 
@@ -40,7 +40,7 @@ All IDs and commits are synthetic. `ripple-demo/platform` contains the baseline 
 | integration-wrapper | Reusable intermediary calling `@v1`; omits Java version |
 | notifications-service | Calls the integration wrapper at `@main` |
 
-The golden graph contains **9 workflow revisions and 7 resolved call edges**. Six jobs call A directly (five symbolic tag references and one SHA pin). Notifications reaches A through Integration Wrapper. B has no consumers in the initial snapshot. These are observed relationships; Day 4 compares the contracts and classifies the consequences of a proposed change.
+The golden graph contains **9 workflow revisions and 7 resolved call edges**. Six jobs call A directly (five symbolic tag references and one SHA pin). Notifications reaches A through Integration Wrapper. B has no consumers in the initial snapshot. The [impact report](impact-analysis.md) compares the contracts and classifies how a proposed change could affect these workflows.
 
 The independent [graph-cases manifest](../fixtures/graph-cases/org-manifest.json) includes two wrapping workflows with a circular dependency and repeated calls to a shared revision, a diamond with equal-length paths, a dynamically typed input and inherited secrets, a pinned call to a revision discovered through expansion, an out-of-scope repository, a missing repository/ref/path, an inaccessible repository and a simulated rate limit. The tests move `v1` to B in a temporary fixture copy and verify the earlier snapshot and SHA pin remain on A.
 
